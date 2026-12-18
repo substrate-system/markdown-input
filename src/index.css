@@ -1,10 +1,10 @@
 /**
  * Don't show until JavaScript is instantiated
  */
-{{component-name}}:not(:defined) {
+md-input:not(:defined) {
 	display: none;
 }
 
-{{component-name}} {
+md-input {
     background-color: red;
 }
