@@ -1,4 +1,4 @@
-# package name here
+# Markdown Input
 ![tests](https://github.com/substrate-system/markdown-input/actions/workflows/nodejs.yml/badge.svg)
 [![types](https://img.shields.io/npm/types/@substrate-system/markdown-input?style=flat-square)](README.md)
 [![module](https://img.shields.io/badge/module-ESM%2FCJS-blue?style=flat-square)](README.md)
@@ -9,7 +9,7 @@
 [![license](https://img.shields.io/badge/license-Big_Time-blue?style=flat-square)](LICENSE)
 
 
-`<package description goes here>`
+A web component for editing markdown text. This builds on [markdown-area]
 
 [See a live demo](https://substrate-system.github.io/markdown-input/)
 
