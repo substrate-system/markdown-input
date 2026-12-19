@@ -9,3 +9,4 @@ docs/*
 !docs/GLOSSARY.md
 !docs/adr/
 .claude
+.agents

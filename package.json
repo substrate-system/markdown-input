@@ -41,12 +41,15 @@
     }
   },
   "dependencies": {
+    "@github/markdown-toolbar-element": "^2.2.3",
     "@substrate-system/markdown-area": "^0.0.3",
-    "@substrate-system/web-component": "^0.0.56"
+    "@substrate-system/web-component": "^0.0.56",
+    "microtags": "^0.1.12"
   },
   "devDependencies": {
     "@substrate-system/debug": "^0.9.60",
     "@substrate-system/dom": "^0.1.13",
+    "@substrate-system/redeye": "^0.1.12",
     "@substrate-system/tapout": "^0.0.37",
     "@substrate-system/tapzero": "^0.10.16",
     "@typescript-eslint/eslint-plugin": "^8.7.0",
