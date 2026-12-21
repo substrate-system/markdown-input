@@ -1,6 +1,5 @@
 {
   "name": "@substrate-system/markdown-input",
-  "private": true,
   "type": "module",
   "version": "0.0.0",
   "main": "dist/index.js",
@@ -42,7 +41,7 @@
   },
   "dependencies": {
     "@github/markdown-toolbar-element": "^2.2.3",
-    "@substrate-system/markdown-area": "^0.0.3",
+    "@substrate-system/markdown-area": "^0.0.5",
     "@substrate-system/web-component": "^0.0.56",
     "microtags": "^0.1.12"
   },
