@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "antithesis-research": {
+      "commit": "e69e5722f9e860d7bdd7314c7e5de130e462b76d",
+      "computedHash": "b6bd27f945258d4b548174d92a3d3458d8c15b3039a25c2b221f962ceb53b02e",
+      "skillPath": "antithesis-research/SKILL.md",
+      "source": "antithesishq/antithesis-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
