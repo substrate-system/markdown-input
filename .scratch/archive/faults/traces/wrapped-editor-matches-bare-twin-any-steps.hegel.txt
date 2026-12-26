@@ -1,0 +1,28 @@
+property: wrapped-editor-matches-bare-twin
+test id: wrapped-editor-matches-bare-twin-any-steps
+test file: test/chaos/editor-forms-twin.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 15543197781549921983
+repro: CHAOS_REPRO='wrapped-editor-matches-bare-twin-any-steps=AXicY2cAAi5GEMkCIhgZITw2GANIAAAEjQBC' node --test test/chaos/editor-forms-twin.test.ts
+
+--- hegel report ---
+const text_1 = "";
+const steps_1 = [{ op: "toggleDisabled" }, { op: "move" }];
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AXicY2cAAi5GEMkCIhgZITw2GANIAAAEjQBC")
+
+--- error ---
+Error: entries differs after step 2 (move):
+wrapped: [["body",""]]
+twin:    []
+    at judge (file:///Users/nick/code/markdown-input/test/chaos/editor-forms-twin.test.ts:193:19)
+    at run (file:///Users/nick/code/markdown-input/test/chaos/editor-forms-twin.test.ts:216:9)
+    at async file:///Users/nick/code/markdown-input/test/chaos/editor-forms-twin.test.ts:255:5
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

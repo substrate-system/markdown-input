@@ -1,0 +1,30 @@
+property: live-form-state-survives-render
+test id: live-form-state-survives-render-reconnect
+test file: test/chaos/editor-forms-state.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 12218435912661697673
+repro: CHAOS_REPRO='live-form-state-survives-render-reconnect=AXicZcixCQAACMTABKx0/33lKwubcGQApSU4VvK3LAfcAEU=' node --test test/chaos/editor-forms-state.test.ts
+
+--- hegel report ---
+const controls_1 = ["text"];
+const edits_1 = [{ control: 0, text: "", pick: 0 }];
+const moves_1 = ["move"];
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AXicZcixCQAACMTABKx0/33lKwubcGQApSU4VvK3LAfcAEU=")
+
+--- error ---
+Error: control state differs after move 1:
+in md-input: [{"kind":"text","value":"authored","checked":false,"indeterminate":false,"selectedIndex":-1,"selected":[],"files":[],"error":""}]
+in a div:    [{"kind":"text","value":"","checked":false,"indeterminate":false,"selectedIndex":-1,"selected":[],"files":[],"error":""}]
+    at judge (file:///Users/nick/code/markdown-input/test/chaos/editor-forms-state.test.ts:120:15)
+    at file:///Users/nick/code/markdown-input/test/chaos/editor-forms-state.test.ts:155:9
+    at Array.forEach (<anonymous>)
+    at file:///Users/nick/code/markdown-input/test/chaos/editor-forms-state.test.ts:154:10
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)

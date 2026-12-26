@@ -1,14 +1,7 @@
-import { test } from '@substrate-system/tapzero'
-import { waitFor } from '@substrate-system/dom'
-import '../src/index.js'
-
-test('example test', async t => {
-    document.body.innerHTML += `
-        <md-input class="test">
-        </md-input>
-    `
-
-    const el = await waitFor('md-input')
-
-    t.ok(el, 'should find an element')
-})
+import './browser/element.js'
+import './browser/toolbar.js'
+import './browser/attributes.js'
+import './browser/content.js'
+import './browser/forms.js'
+import './browser/moves.js'
+import './browser/server-markup.js'

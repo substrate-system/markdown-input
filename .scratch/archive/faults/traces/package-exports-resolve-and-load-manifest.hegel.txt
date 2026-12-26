@@ -1,0 +1,26 @@
+property: package-exports-resolve-and-load
+test id: package-exports-resolve-and-load-manifest
+test file: test/chaos/package.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 7527049256232469337
+repro: CHAOS_REPRO='package-exports-resolve-and-load-manifest=AXicY2IAAi5GBgQFAAEFABk=' node --test test/chaos/package.test.ts
+
+--- hegel report ---
+const condition_1 = "import";
+const resolver_1 = "node";
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AXicY2IAAi5GBgQFAAEFABk=")
+
+--- error ---
+Error: import of @substrate-system/markdown-input/package.json (node): no such file node_modules/@substrate-system/markdown-input/dist/package.json.js
+    at judgeResolve (file:///Users/nick/code/markdown-input/test/chaos/package.test.ts:300:15)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///Users/nick/code/markdown-input/test/chaos/package.test.ts:336:5
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

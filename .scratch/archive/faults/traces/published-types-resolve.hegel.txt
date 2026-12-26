@@ -1,0 +1,28 @@
+property: published-types-resolve
+test id: published-types-resolve
+test file: test/chaos/package-types.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 6100021410270857515
+repro: CHAOS_REPRO='published-types-resolve=AXicY2EAAi5GBgTFCGMAAAJmACc=' node --test test/chaos/package-types.test.ts
+
+--- hegel report ---
+const mode_1 = "bundler";
+const ext_1 = "mts";
+const skipLibCheck_1 = false;
+const use_1 = "class";
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AXicY2EAAi5GBgTFCGMAAAJmACc=")
+
+--- error ---
+Error: bundler, .mts, skipLibCheck false:
+TS7016 main.mts: Could not find a declaration file for module '@substrate-system/markdown-input'. '/private/var/folders/wc/j7p9ktnx3d99v5xm95s9h2480000gn/T/md-input-types-QFvVhz/as-shipped/node_modules/@substrate-system/markdown-input/dist/index.js' implicitly has an 'any' type.   Try `npm i --save-dev @types/substrate-system__markdown-input` if it exists or add a new declaration (.d.ts) file containing `declare module '@substrate-system/markdown-input';`
+    at judgeCompile (file:///Users/nick/code/markdown-input/test/chaos/package-types.test.ts:150:15)
+    at async file:///Users/nick/code/markdown-input/test/chaos/package-types.test.ts:162:5
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)

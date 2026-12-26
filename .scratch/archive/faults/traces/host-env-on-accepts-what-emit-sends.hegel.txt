@@ -1,0 +1,26 @@
+property: host-env-on-emit-agree
+test id: host-env-on-accepts-what-emit-sends
+test file: test/chaos/host-env-base-class.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 6380204456959634744
+repro: CHAOS_REPRO='host-env-on-accepts-what-emit-sends=AAIAAAAACgEAAAABAAoBAAAAAA==' node --test test/chaos/host-env-base-class.test.ts
+
+--- hegel report ---
+const name_1 = "*";
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AAIAAAAACgEAAAABAAoBAAAAAA==")
+
+--- error ---
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+true !== false
+
+    at file:///Users/nick/code/markdown-input/test/chaos/host-env-base-class.test.ts:222:12
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

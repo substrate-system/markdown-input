@@ -1,7 +1,12 @@
 {
     "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "listFiles": false,
+        "rootDir": "./src"
+    },
     "exclude": [
         "example",
+        "example-ssr",
         "test"
     ]
 }

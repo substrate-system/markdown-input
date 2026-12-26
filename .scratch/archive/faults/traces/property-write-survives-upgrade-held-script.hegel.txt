@@ -1,0 +1,33 @@
+property: property-write-survives-upgrade
+test id: property-write-survives-upgrade-held-script
+test file: test/chaos/serialization.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 11417221626088631214
+repro: CHAOS_REPRO='property-write-survives-upgrade-held-script=AXicY2NgYGBkZOBiZAABCMUIhgACQAAi' node --test test/chaos/serialization.test.ts
+
+--- hegel report ---
+const early_1 = [{ via: "property", value: { t: "string", v: "" } }];
+const late_1 = [];
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AXicY2NgYGBkZOBiZAABCMUIhgACQAAi")
+
+--- error ---
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
++   attr: null,
+-   attr: '',
+    prop: ''
+  }
+
+    at heldScript (file:///Users/nick/code/markdown-input/test/chaos/serialization.test.ts:620:16)
+    at async file:///Users/nick/code/markdown-input/test/chaos/serialization.test.ts:634:5
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

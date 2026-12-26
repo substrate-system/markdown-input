@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>The hydrate build</title>
+    <script>
+        // tapout fails a run on any error its window listener sees, and
+        // window listeners run in the order they were added. This one is
+        // added first, and keeps the error of the empty host from it.
+        window.pageErrors = []
+        window.addEventListener('error', ev => {
+            window.pageErrors.push(ev.message)
+            if (!/missing refs/.test(ev.message)) return
+            ev.preventDefault()
+            ev.stopImmediatePropagation()
+        })
+    </script>
+</head>
+<body></body>
+</html>

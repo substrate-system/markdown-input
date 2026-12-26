@@ -1,0 +1,32 @@
+property: editing-surface-is-reachable
+test id: editing-surface-is-reachable-reached
+repro: node --test --test-name-pattern='editing-surface-is-reachable' test/chaos/editor-forms-surface.test.ts
+
+✔ editing-surface-is-reachable-control: the driver reaches a known editing surface (control) (41325.396375ms)
+✔ editing-surface-is-reachable-explore: look for a keyboard route into md-input (52473.981125ms)
+✖ editing-surface-is-reachable-reached (7.436167ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 2
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 110888.868584
+
+✖ failing tests:
+
+test at test/chaos/editor-forms-surface.test.ts:169:1
+✖ editing-surface-is-reachable-reached (7.436167ms)
+  AssertionError [ERR_ASSERTION]: no keyboard route changed an md-input in 100 attempts
+      at TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/editor-forms-surface.test.ts:173:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

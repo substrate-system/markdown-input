@@ -1,0 +1,41 @@
+property: wild-dom-xml-first-connect
+test id: wild-dom-xml-first-connect
+test file: test/chaos/wild-dom.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 1375854579742364049
+repro: CHAOS_REPRO='wild-dom-xml-first-connect=AAQAAAABAQAKAQAAAAABAAQAAAAA' node --test test/chaos/wild-dom.test.ts
+
+--- hegel report ---
+const kids_1 = ["span"];
+const text_1 = "";
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AAQAAAABAQAKAQAAAAABAAQAAAAA")
+
+--- error ---
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
+    {
++     attrs: [
++       [
++         'xmlns',
++         'http://www.w3.org/1999/xhtml'
++       ]
++     ],
+-     attrs: [],
+      children: [],
+      ns: 'http://www.w3.org/1999/xhtml',
+      tag: 'span'
+    }
+  ]
+
+    at file:///Users/nick/code/markdown-input/test/chaos/wild-dom.test.ts:641:12
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

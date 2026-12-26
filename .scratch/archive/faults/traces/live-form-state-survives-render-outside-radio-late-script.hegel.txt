@@ -1,0 +1,31 @@
+property: live-form-state-survives-render
+test id: live-form-state-survives-render-outside-radio-late-script
+test file: test/chaos/editor-forms-beyond.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 2301823737915249990
+repro: CHAOS_REPRO='live-form-state-survives-render-outside-radio-late-script=AXic42BgYGBkZOBiZAAxQBAEGKACAALVACg=' node --test test/chaos/editor-forms-beyond.test.ts
+
+--- hegel report ---
+const radios outside_1 = [{ where: "before", checked: false }];
+const radios inside_1 = [{ where: "inside", checked: true }];
+const clicked_1 = 0;
+const operations_1 = [];
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AXic42BgYGBkZOBiZAAxQBAEGKACAALVACg=")
+
+--- error ---
+Error: a radio outside the element changed (entries [["g","inside-1"]], div [["g","before-0"]]) after the upgrade:
+md-input: [["before-0",false]]
+div:      [["before-0",true]]
+    at differ (file:///Users/nick/code/markdown-input/test/chaos/editor-forms-beyond.test.ts:135:11)
+    at file:///Users/nick/code/markdown-input/test/chaos/editor-forms-beyond.test.ts:190:13
+    at async drive (file:///Users/nick/code/markdown-input/test/chaos/editor-forms-beyond.test.ts:110:13)
+    at async file:///Users/nick/code/markdown-input/test/chaos/editor-forms-beyond.test.ts:173:9
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)

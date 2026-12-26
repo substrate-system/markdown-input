@@ -1,0 +1,37 @@
+property: rendered-markup-html-round-trip
+test id: rendered-markup-html-round-trip
+test file: test/chaos/rerender-round-trip.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 14578198531176040263
+repro: CHAOS_REPRO='rendered-markup-html-round-trip=AAUAAAABAQAKAQAAAAABAAEAAQA=' node --test test/chaos/rerender-round-trip.test.ts
+
+--- hegel report ---
+const wrappers_1 = ["p"];
+const children_1 = [];
+const example_1 = null;
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AAUAAAABAQAKAQAAAAABAAEAAQA=")
+
+--- error ---
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ '<p><md-input></md-input></p><div>\n' +
+- '<p><md-input><div>\n' +
+    '            <p>example</p>\n' +
+    '            <ul>\n' +
+    '                \n' +
+    '            </ul>\n' +
++   '        </div><p></p>'
+-   '        </div></md-input></p>'
+
+    at roundTrip (file:///Users/nick/code/markdown-input/test/chaos/rerender-round-trip.test.ts:84:12)
+    at async file:///Users/nick/code/markdown-input/test/chaos/rerender-round-trip.test.ts:100:5
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)

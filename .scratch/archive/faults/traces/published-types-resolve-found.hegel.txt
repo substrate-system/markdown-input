@@ -1,0 +1,28 @@
+property: published-types-resolve
+test id: published-types-resolve-found
+test file: test/chaos/package-types.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 9838698861557294829
+repro: CHAOS_REPRO='published-types-resolve-found=AXicY2EAAi5GIMEEoRgZoXwGAAKSACo=' node --test test/chaos/package-types.test.ts
+
+--- hegel report ---
+const mode_1 = "node16";
+const ext_1 = "cts";
+const skipLibCheck_1 = false;
+const use_1 = "class";
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AXicY2EAAi5GIMEEoRgZoXwGAAKSACo=")
+
+--- error ---
+Error: node16, .cts, skipLibCheck false:
+TS1479 main.cts: The current file is a CommonJS module whose imports will produce 'require' calls; however, the referenced file is an ECMAScript module and cannot be imported with 'require'. Consider writing a dynamic 'import("@substrate-system/markdown-input")' call instead.
+    at judgeCompile (file:///Users/nick/code/markdown-input/test/chaos/package-types.test.ts:150:15)
+    at async file:///Users/nick/code/markdown-input/test/chaos/package-types.test.ts:178:5
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

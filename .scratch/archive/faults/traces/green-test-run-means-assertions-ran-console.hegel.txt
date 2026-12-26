@@ -1,0 +1,41 @@
+property: green-test-run-means-assertions-ran
+test id: green-test-run-means-assertions-ran-console
+test file: test/chaos/tooling.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 13286540018963312582
+repro: CHAOS_REPRO='green-test-run-means-assertions-ran-console=AAEAAAAACgEAAAAD' node --test test/chaos/tooling.test.ts
+
+--- hegel report ---
+const call_1 = "warn('x')";
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AAEAAAAACgEAAAAD")
+
+--- error ---
+Error: the runner died before the plan was printed:
+/Users/nick/code/markdown-input/node_modules/playwright-core/lib/coreBundle.js:12117
+          throw error;
+          ^
+
+TypeError: console[msg.type(...)] is not a function
+    at _Page.<anonymous> (file:///Users/nick/code/markdown-input/node_modules/@substrate-system/tapout/dist/index.js:119:28)
+    at _Page._callHandler (/Users/nick/code/markdown-input/node_modules/playwright-core/lib/coreBundle.js:12095:35)
+    at _Page.emit (/Users/nick/code/markdown-input/node_modules/playwright-core/lib/coreBundle.js:12083:16)
+    at Proxy.<anonymous> (/Users/nick/code/markdown-input/node_modules/playwright-core/lib/coreBundle.js:65310:17)
+    at Proxy._callHandler (/Users/nick/code/markdown-input/node_modules/playwright-core/lib/coreBundle.js:12095:35)
+    at Proxy.emit (/Users/nick/code/markdown-input/node_modules/playwright-core/lib/coreBundle.js:12083:16)
+    at Connection.dispatch (/Users/nick/code/markdown-input/node_modules/playwright-core/lib/coreBundle.js:67044:25)
+    at Immediate.<anonymous> (/Users/nick/code/markdown-input/node_modules/playwright-core/lib/coreBundle.js:67105:85)
+    at process.processImmediate (node:internal/timers:574:21)
+
+Node.js v26.11.1
+    at judgeNoise (file:///Users/nick/code/markdown-input/test/chaos/tooling.test.ts:189:15)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///Users/nick/code/markdown-input/test/chaos/tooling.test.ts:232:5
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

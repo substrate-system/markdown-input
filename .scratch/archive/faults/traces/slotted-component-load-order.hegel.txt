@@ -1,0 +1,33 @@
+property: slotted-component-load-order
+test id: slotted-component-load-order
+test file: test/chaos/load-timing-slotted.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 6797994832818127741
+repro: CHAOS_REPRO='slotted-component-load-order=AXicY2UAAi5GIMEIoYA0I1SEAQAC1wAq' node --test test/chaos/load-timing-slotted.test.ts
+
+--- hegel report ---
+const tag_1 = "x-appender";
+const leading_1 = 0;
+const text_1 = [];
+const attrs_1 = [];
+const wrap_1 = "";
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AXicY2UAAi5GIMEIoYA0I1SEAQAC1wAq")
+
+--- error ---
+AssertionError [ERR_ASSERTION]: DOM depends on definition order for "<x-appender></x-appender>"
++ actual - expected
+
++ '{"children":[{"children":[{"children":[{"text":"example"}],"tag":"p","ns":"http://www.w3.org/1999/xhtml","attrs":[]},{"children":[{"children":[{"children":[{"children":[],"tag":"button","ns":"http://www.w3.org/1999/xhtml","attrs":[]},{"children":[],"tag":"button","ns":"http://www.w3.org/1999/xhtml","attrs":[]}],"tag":"x-appender","ns":"http://www.w3.org/1999/xhtml","attrs":[]}],"tag":"li","ns":"http://www.w3.org/1999/xhtml","attrs":[]}],"tag":"ul","ns":"http://www.w3.org/1999/xhtml","attrs":[]}],"tag":"div","ns":"http://www.w3.org/1999/xhtml","attrs":[]}],"tag":"md-input","ns":"http://www.w3.org/1999/xhtml","attrs":[]}'
+- '{"children":[{"children":[{"children":[{"text":"example"}],"tag":"p","ns":"http://www.w3.org/1999/xhtml","attrs":[]},{"children":[{"children":[{"children":[{"children":[],"tag":"button","ns":"http://www.w3.org/1999/xhtml","attrs":[]}],"tag":"x-appender","ns":"http://www.w3.org/1999/xhtml","attrs":[]}],"tag":"li","ns":"http://www.w3.org/1999/xhtml","attrs":[]}],"tag":"ul","ns":"http://www.w3.org/1999/xhtml","attrs":[]}],"tag":"div","ns":"http://www.w3.org/1999/xhtml","attrs":[]}],"tag":"md-input","ns":"http://www.w3.org/1999/xhtml","attrs":[]}'
+
+    at commutes (file:///Users/nick/code/markdown-input/test/chaos/load-timing-slotted.test.ts:51:12)
+    at async file:///Users/nick/code/markdown-input/test/chaos/load-timing-slotted.test.ts:102:5
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)

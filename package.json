@@ -1,22 +1,34 @@
 {
-  "name": "@substrate-system/markdown-input",
+  "name": "@substrate-system/md-input",
   "type": "module",
   "version": "0.0.0",
   "main": "dist/index.js",
+  "types": "./dist/index.d.ts",
   "files": [
     "./dist/*"
   ],
   "scripts": {
     "lint": "eslint \"./**/*.{ts,js}\"",
-    "test": "esbuild ./test/index.ts --bundle | tapout",
-    "build-css": "lightningcss --nesting src/index.css -o dist/index.css",
-    "build-css:min": "lightningcss --nesting --minify src/index.css -o dist/index.min.css",
-    "build-cjs": "esbuild src/*.ts --format=cjs --keep-names --tsconfig=tsconfig.build.json --outdir=./dist --out-extension:.js=.cjs --sourcemap",
+    "test:types": "tsc --noEmit --listFiles false -p tsconfig.json && tsc --listFiles false -p test/chaos/tsconfig.json",
+    "test:ssr": "esbuild ./test/ssr.ts --bundle --format=cjs --platform=node | node -",
+    "test:dist": "npm run build >/dev/null && esbuild ./test/dist.ts --bundle --format=cjs --platform=node | node -",
+    "test:browser": "esbuild ./test/index.ts --bundle | tapout -t 60000",
+    "test:generic": "esbuild ./test/generic.ts --bundle | tapout -t 60000",
+    "test:hydrate": "npm run build >/dev/null && node ./test/build-hydrate.mjs | tapout --html ./test/hydrate.html -t 60000",
+    "test:chaos": "node --test test/chaos/*.test.ts",
+    "test": "npm run test:types && npm run test:ssr && npm run test:dist && npm run test:browser && npm run test:generic && npm run test:hydrate --",
+    "build-css": "lightningcss --bundle --nesting src/index.css -o dist/index.css",
+    "build-css:min": "lightningcss --bundle --nesting --minify src/index.css -o dist/index.min.css",
+    "build-css:types": "echo \"export {}\" > dist/css.d.ts",
+    "build-cjs": "node ./scripts/build-cjs.mjs",
     "build-esm": "esbuild src/*.ts --format=esm --metafile=dist/meta.json --keep-names --tsconfig=tsconfig.build.json --outdir=./dist --sourcemap && tsc --emitDeclarationOnly --project tsconfig.build.json --outDir dist",
-    "build-esm:min": "esbuild ./src/*.ts --format=esm --keep-names --bundle --tsconfig=tsconfig.build.json --minify --out-extension:.js=.min.js --outdir=./dist --sourcemap",
+    "build-cts": "node ./scripts/build-cts.mjs",
+    "build-esm:min": "esbuild ./src/index.ts ./src/generic.ts --format=esm --keep-names --bundle --tsconfig=tsconfig.build.json --minify --out-extension:.js=.min.js --outdir=./dist --sourcemap && esbuild ./src/hydrate.ts ./src/generic-hydrate.ts --conditions=hydrate --format=esm --keep-names --bundle --tsconfig=tsconfig.build.json --minify --out-extension:.js=.min.js --outdir=./dist --sourcemap",
     "build-example": "mkdir -p ./public && rm -rf ./public/* && NODE_ENV=development vite --mode staging --base=\"/markdown-input\" build",
-    "build": "mkdir -p ./dist && rm -rf ./dist/* && npm run build-cjs && npm run build-esm && npm run build-esm:min && npm run build-css && npm run build-css:min",
+    "build:steps": "rm -rf ./dist && mkdir -p ./dist && npm run build-cjs && npm run build-esm && npm run build-cts && npm run build-esm:min && npm run build-css && npm run build-css:min && npm run build-css:types",
+    "build": "npm run build:steps || (rm -rf ./dist; exit 1)",
     "start": "vite",
+    "start:ssr": "npm run build && node example-ssr/server.ts",
     "toc": "markdown-toc --maxdepth 3 -i README.md",
     "preversion": "npm run lint && stylelint src/*.css",
     "version": "npm run toc && auto-changelog -p --template keepachangelog --breaking-pattern 'BREAKING CHANGE:' && git add CHANGELOG.md README.md",
@@ -25,34 +37,116 @@
   },
   "exports": {
     ".": {
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "workerd": {
+        "import": {
+          "types": "./dist/server.d.ts",
+          "default": "./dist/server.js"
+        },
+        "require": {
+          "types": "./dist/server.d.cts",
+          "default": "./dist/server.cjs"
+        }
+      },
+      "hydrate": {
+        "types": "./dist/hydrate.d.ts",
+        "default": "./dist/hydrate.js"
+      },
+      "browser": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "node": {
+        "import": {
+          "types": "./dist/server.d.ts",
+          "default": "./dist/server.js"
+        },
+        "require": {
+          "types": "./dist/server.d.cts",
+          "default": "./dist/server.cjs"
+        }
+      },
+      "import": {
+        "types": "./dist/server.d.ts",
+        "default": "./dist/server.js"
+      },
+      "require": {
+        "types": "./dist/server.d.cts",
+        "default": "./dist/server.cjs"
+      }
     },
-    "./css": "./dist/index.css",
-    "./min/css": "./dist/index.min.css",
+    "./generic": {
+      "workerd": {
+        "import": {
+          "types": "./dist/generic-server.d.ts",
+          "default": "./dist/generic-server.js"
+        },
+        "require": {
+          "types": "./dist/generic-server.d.cts",
+          "default": "./dist/generic-server.cjs"
+        }
+      },
+      "hydrate": {
+        "types": "./dist/generic-hydrate.d.ts",
+        "default": "./dist/generic-hydrate.js"
+      },
+      "browser": {
+        "types": "./dist/generic.d.ts",
+        "default": "./dist/generic.js"
+      },
+      "node": {
+        "import": {
+          "types": "./dist/generic-server.d.ts",
+          "default": "./dist/generic-server.js"
+        },
+        "require": {
+          "types": "./dist/generic-server.d.cts",
+          "default": "./dist/generic-server.cjs"
+        }
+      },
+      "import": {
+        "types": "./dist/generic-server.d.ts",
+        "default": "./dist/generic-server.js"
+      },
+      "require": {
+        "types": "./dist/generic-server.d.cts",
+        "default": "./dist/generic-server.cjs"
+      }
+    },
+    "./css": {
+      "types": "./dist/css.d.ts",
+      "default": "./dist/index.css"
+    },
+    "./min/css": {
+      "types": "./dist/css.d.ts",
+      "default": "./dist/index.min.css"
+    },
     "./min/*": {
-      "import": "./dist/*.min.js",
-      "require": "./dist/*.min.cjs"
+      "import": "./dist/*.min.js"
     },
+    "./package.json": "./package.json",
     "./*": {
       "import": "./dist/*.js",
       "require": "./dist/*.cjs"
     }
   },
   "dependencies": {
-    "@github/markdown-toolbar-element": "^2.2.3",
-    "@substrate-system/markdown-area": "^0.0.5",
-    "@substrate-system/web-component": "^0.0.56",
-    "microtags": "^0.1.12"
+    "@preact/signals-core": "^1.15.0",
+    "@substrate-system/markdown-area": "^0.0.7",
+    "microtags": "^0.1.15"
   },
   "devDependencies": {
+    "@antithesishq/bombadil": "^0.8.1",
+    "@hegeldev/hegel": "^0.6.10",
+    "@nichoth/adversary": "^0.0.12",
     "@substrate-system/debug": "^0.9.60",
     "@substrate-system/dom": "^0.1.13",
     "@substrate-system/redeye": "^0.1.13",
-    "@substrate-system/tapout": "^0.0.37",
+    "@substrate-system/tapout": "^0.1.1",
     "@substrate-system/tapzero": "^0.10.16",
+    "@types/node": "^26.6.12",
     "@typescript-eslint/eslint-plugin": "^8.7.0",
     "@typescript-eslint/parser": "^8.7.0",
+    "alien-signals": "^3.2.1",
     "auto-changelog": "^2.4.0",
     "browserslist": "^4.28.1",
     "esbuild": "^0.28.0",
@@ -61,6 +155,7 @@
     "lightningcss": "^1.30.2",
     "lightningcss-cli": "^1.30.2",
     "markdown-toc": "^1.2.0",
+    "playwright": "1.65.1",
     "skills": "^1.12.2",
     "stylelint": "^17.0.0",
     "stylelint-config-standard": "^40.0.0",
@@ -72,8 +167,8 @@
   "author": "nichoth <nichoth@nichoth.com> (https://nichoth.com)",
   "license": "SEE LICENSE IN LICENSE",
   "allowScripts": {
-    "esbuild@0.28.2": true,
     "fsevents@2.3.3": true,
-    "lightningcss-cli@1.33.0": true
+    "esbuild": true,
+    "lightningcss-cli": true
   }
 }

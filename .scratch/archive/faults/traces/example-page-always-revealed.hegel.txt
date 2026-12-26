@@ -1,0 +1,24 @@
+property: example-page-always-revealed
+test id: example-page-always-revealed
+test file: test/chaos/host-env-demo.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 3382887544859830209
+repro: CHAOS_REPRO='example-page-always-revealed=AXicY2IAAi5GBjjFCAABBgAa' node --test test/chaos/host-env-demo.test.ts
+
+--- hegel report ---
+const script_1 = null;
+const host_1 = "setItem-throws";
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AXicY2IAAi5GBjjFCAABBgAa")
+
+--- error ---
+Error: still hidden after 5000 ms
+    at file:///Users/nick/code/markdown-input/test/chaos/host-env-demo.test.ts:150:15
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)

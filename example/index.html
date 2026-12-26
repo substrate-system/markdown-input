@@ -7,11 +7,23 @@
 
     <!--
       Page level FOUCE guard. Inline, not linked, because it has to
-      apply before the first paint. See docs/adr/ADR-006-fouce-mitigation.md
+      apply before the first paint.
+      See docs/adr/ADR-018-keep-undefined-host-visible.md
     -->
     <style>
         html.reduce-fouce { opacity: 0; }
     </style>
+
+    <!--
+      Reveal the page after two seconds, whatever happens to the module.
+      It is a classic inline script, so it runs when the module is lost,
+      late or throws. The module only reveals the page sooner.
+    -->
+    <script>
+        setTimeout(function () {
+            document.documentElement.classList.remove('reduce-fouce')
+        }, 2000)
+    </script>
 
     <!-- Without JS the components never define, so reveal the page. -->
     <noscript>
@@ -21,7 +33,41 @@
     </noscript>
 </head>
 <body>
-    <md-input></md-input>
+    <h1>md-input</h1>
+
+    <h2>Empty</h2>
+    <md-input aria-label="Empty"></md-input>
+
+    <!--
+      The text is the default value, indentation included, so it starts
+      at the left edge.
+    -->
+    <h2>With a default value</h2>
+    <md-input aria-label="With a default value">
+# Hello
+
+Some **bold** text, and a list:
+
+- one
+- two
+</md-input>
+
+    <!--
+      Without the script this is a plain textarea that still submits, so
+      it has the same name as the host.
+    -->
+    <h2>With a fallback textarea, in a form</h2>
+    <form>
+        <md-input name="message" aria-label="Message">
+            <textarea name="message" aria-label="Message">
+Raw <b>tags</b> & ampersands need *no* escaping here.
+</textarea>
+        </md-input>
+    </form>
+
+    <h2>Disabled</h2>
+    <md-input disabled aria-label="Disabled"></md-input>
+
     <script type="module" src="./index.ts"></script>
-  </body>
+</body>
 </html>

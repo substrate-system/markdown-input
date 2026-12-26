@@ -1,0 +1,48 @@
+property: authored-content-conserved
+test id: authored-content-conserved--host-held-insert
+test file: test/chaos/rerender-host.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 256876403637095045
+repro: CHAOS_REPRO='authored-content-conserved--host-held-insert=AXicY2dgYGBkZGEAUTAGAxcjhA8AAjcAIQ==' node --test test/chaos/rerender-host.test.ts
+
+--- hegel report ---
+const authored_1 = [""];
+const ops_1 = [{ op: "insert", text: "", before: 0 }];
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AXicY2dgYGBkZGEAUTAGAxcjhA8AAjcAIQ==")
+
+--- error ---
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+... Skipped lines
+
+  [
+    {
+      visible: [
+        [
+          '0',
+...
+      op: 'insert',
++     threw: 'NotFoundError',
+-     threw: null,
+      visible: [
+        [
+-         '1',
+-         ''
+-       ],
+-       [
+          '0',
+          ''
+        ]
+      ]
+    }
+
+    at file:///Users/nick/code/markdown-input/test/chaos/rerender-host.test.ts:164:16
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

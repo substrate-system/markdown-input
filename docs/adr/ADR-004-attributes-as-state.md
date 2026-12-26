@@ -1,5 +1,7 @@
 # ADR-004: Attributes are the public state interface
 
+**Status:** Superseded by [ADR-016](ADR-016-forwarded-attributes.md)
+
 **Date:** 2026-07-28
 
 ## Context

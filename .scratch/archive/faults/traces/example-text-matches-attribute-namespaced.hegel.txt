@@ -1,0 +1,26 @@
+property: example-text-matches-attribute
+test id: example-text-matches-attribute-namespaced
+test file: test/chaos/serialization.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 4573512078998744318
+repro: CHAOS_REPRO='example-text-matches-attribute-namespaced=AAUAAAABAQAKAQAAAAAACgEAAAABAQABAA==' node --test test/chaos/serialization.test.ts
+
+--- hegel report ---
+const ops_1 = [{ op: "set-namespaced", value: "" }];
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AAUAAAABAQAKAQAAAAAACgEAAAABAQABAA==")
+
+--- error ---
+AssertionError [ERR_ASSERTION]: text differs from the attribute at step 0 (set-namespaced)
+
+'' !== 'example'
+
+    at file:///Users/nick/code/markdown-input/test/chaos/serialization.test.ts:400:16
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

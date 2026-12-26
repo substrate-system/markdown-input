@@ -1,0 +1,41 @@
+property: rendered-output-rerender-fixed-point
+test id: rendered-output-rerender-fixed-point
+test file: test/chaos/rerender.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 15917013603496017108
+repro: CHAOS_REPRO='rendered-output-rerender-fixed-point=AAUAAAABAAEAAQEACgEAAAAAAQA=' node --test test/chaos/rerender.test.ts
+
+--- hegel report ---
+const children_1 = [];
+const example_1 = null;
+const rebuilds_1 = ["clone"];
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AAUAAAABAAEAAQEACgEAAAAAAQA=")
+
+--- error ---
+AssertionError [ERR_ASSERTION]: generation 1 differs
++ actual - expected
+
+  '<md-input><div>\n' +
+    '            <p>example</p>\n' +
+    '            <ul>\n' +
++   '                <li><div>\n' +
++   '            <p>example</p>\n' +
++   '            <ul>\n' +
+    '                \n' +
+    '            </ul>\n' +
++   '        </div></li>\n' +
++   '            </ul>\n' +
+    '        </div></md-input>'
+
+    at file:///Users/nick/code/markdown-input/test/chaos/rerender.test.ts:166:16
+    at Array.forEach (<anonymous>)
+    at file:///Users/nick/code/markdown-input/test/chaos/rerender.test.ts:165:10
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

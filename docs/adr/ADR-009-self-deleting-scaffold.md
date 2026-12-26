@@ -1,5 +1,7 @@
 # ADR-009: Scaffold once with a self-deleting CLI
 
+**Status:** No longer applies. This repo is a component, not a template.
+
 **Date:** 2026-07-28
 
 ## Context

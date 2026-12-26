@@ -1,0 +1,25 @@
+property: every-format-defines-element
+test id: every-format-defines-element-node
+test file: test/chaos/package.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 8602882666625697342
+repro: CHAOS_REPRO='every-format-defines-element-node=AAEAAAAACgEAAAAA' node --test test/chaos/package.test.ts
+
+--- hegel report ---
+const entry_1 = "esm";
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AAEAAAAACgEAAAAA")
+
+--- error ---
+Error: node could not load esm: ReferenceError: document is not defined
+    at judgeNode (file:///Users/nick/code/markdown-input/test/chaos/package.test.ts:615:22)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///Users/nick/code/markdown-input/test/chaos/package.test.ts:626:5
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

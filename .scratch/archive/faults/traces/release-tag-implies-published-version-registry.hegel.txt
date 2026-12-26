@@ -1,0 +1,40 @@
+property: release-tag-implies-published-version
+test id: release-tag-implies-published-version-registry
+test file: test/chaos/package-release.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 11442331283450774534
+repro: CHAOS_REPRO='release-tag-implies-published-version-registry=AAMAAAAACgEAAAADAAoBAAAAAAEA' node --test test/chaos/package-release.test.ts
+
+--- hegel report ---
+const fault_1 = "down-503";
+const bump_1 = "patch";
+const retry_1 = false;
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AAMAAAAACgEAAAADAAoBAAAAAAEA")
+
+--- error ---
+Error: release exits 1, 3 publish requests: v0.0.1 is pushed but not published
+npm notice unpacked size: 84.4 kB
+npm notice shasum: 42f585868efbf88646f2c27b6dfd55caf281e093
+npm notice integrity: sha512-N/6OwXJ7clsU1[...]NfktiF9KdpiWQ==
+npm notice total files: 14
+npm notice
+npm notice Publishing to http://127.0.0.1:57126/ with tag latest and default access
+npm error code E503
+npm error 503 Service Unavailable - PUT http://127.0.0.1:57126/@substrate-system%2fmarkdown-input - unavailable
+npm error A complete log of this run can be found in: /private/var/folders/wc/j7p9ktnx3d99v5xm95s9h2480000gn/T/md-input-release-yheyWd/home/npm-cache/_logs/2026-12-23T22_20_52_962Z-debug-0.log
+npm error code 1
+npm error path /private/var/folders/wc/j7p9ktnx3d99v5xm95s9h2480000gn/T/md-input-release-yheyWd/repo
+npm error command failed
+npm error command sh -c git push --follow-tags && npm publish
+npm error A complete log of this run can be found in: /private/var/folders/wc/j7p9ktnx3d99v5xm95s9h2480000gn/T/md-input-release-yheyWd/home/npm-cache/_logs/2026-12-23T22_20_47_384Z-debug-0.log
+    at checkTags (file:///Users/nick/code/markdown-input/test/chaos/package-release.test.ts:54:15)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

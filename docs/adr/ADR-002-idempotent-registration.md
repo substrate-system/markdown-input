@@ -1,5 +1,7 @@
 # ADR-002: Register elements idempotently
 
+**Status:** Superseded by [ADR-011](ADR-011-idempotent-registration.md)
+
 **Date:** 2026-07-28
 
 ## Context

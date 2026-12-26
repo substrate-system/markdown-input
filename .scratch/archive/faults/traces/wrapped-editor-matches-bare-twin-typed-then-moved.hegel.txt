@@ -1,0 +1,29 @@
+property: wrapped-editor-matches-bare-twin
+test id: wrapped-editor-matches-bare-twin-typed-then-moved
+test file: test/chaos/editor-forms-twin.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 15944403616018088290
+repro: CHAOS_REPRO='wrapped-editor-matches-bare-twin-typed-then-moved=AXicY2MAAi5GEMkCJkBMQyBmZIQKMzIAAAZkAFo=' node --test test/chaos/editor-forms-twin.test.ts
+
+--- hegel report ---
+const text_1 = "";
+const typed_1 = "1";
+const moves_1 = [{ op: "move" }];
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AXicY2MAAi5GEMkCJkBMQyBmZIQKMzIAAAZkAFo=")
+
+--- error ---
+Error: value differs after step 2 (move):
+wrapped: ""
+twin:    "1"
+    at judge (file:///Users/nick/code/markdown-input/test/chaos/editor-forms-twin.test.ts:193:19)
+    at run (file:///Users/nick/code/markdown-input/test/chaos/editor-forms-twin.test.ts:216:9)
+    at async file:///Users/nick/code/markdown-input/test/chaos/editor-forms-twin.test.ts:269:5
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

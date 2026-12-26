@@ -1,0 +1,27 @@
+property: live-form-state-survives-render
+test id: live-form-state-survives-render-back-navigation
+test file: test/chaos/editor-forms-state.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 15003591697540725144
+repro: CHAOS_REPRO='live-form-state-survives-render-back-navigation=AAQAAAABAQAKAQAAAAABAAQBAAAAMQAAAA==' node --test test/chaos/editor-forms-state.test.ts
+
+--- hegel report ---
+const controls_1 = ["text"];
+const typed_1 = "1";
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AAQAAAABAQAKAQAAAAABAAQBAAAAMQAAAA==")
+
+--- error ---
+Error: control state differs after the upgrade:
+in md-input: [{"kind":"text","value":"authored","checked":false,"indeterminate":false,"selectedIndex":-1,"selected":[],"files":[],"error":""}]
+in a div:    [{"kind":"text","value":"authored1","checked":false,"indeterminate":false,"selectedIndex":-1,"selected":[],"files":[],"error":""}]
+    at judge (file:///Users/nick/code/markdown-input/test/chaos/editor-forms-state.test.ts:120:15)
+    at file:///Users/nick/code/markdown-input/test/chaos/editor-forms-state.test.ts:451:9
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

@@ -1,0 +1,31 @@
+property: one-observer-iff-connected
+test id: one-observer-iff-connected-storage-fault
+test file: test/chaos/host-env-observer.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 17920503058532484789
+repro: CHAOS_REPRO='one-observer-iff-connected-storage-fault=AXicXYkxDgAwCISgY5P+/7uNUQe95QI8QJQrsbzmqV219JEPETUAcg==' node --test test/chaos/host-env-observer.test.ts
+
+--- hegel report ---
+const children_1 = [];
+const ops_1 = [
+    { op: "append-a" },
+    { op: "storage", state: { kind: "denied" } },
+    { op: "remove" },
+];
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AXicXYkxDgAwCISgY5P+/7uNUQe95QI8QJQrsbzmqV219JEPETUAcg==")
+
+--- error ---
+Error: after step 3 (remove) the element is detached and has 1 live observers, at most 0 allowed
+    at file:///Users/nick/code/markdown-input/test/chaos/host-env-observer.test.ts:138:19
+    at Array.forEach (<anonymous>)
+    at bounded (file:///Users/nick/code/markdown-input/test/chaos/host-env-observer.test.ts:134:10)
+    at file:///Users/nick/code/markdown-input/test/chaos/host-env-observer.test.ts:195:5
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

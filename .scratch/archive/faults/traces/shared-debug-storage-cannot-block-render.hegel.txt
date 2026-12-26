@@ -1,0 +1,37 @@
+property: shared-debug-storage-cannot-block-render
+test id: shared-debug-storage-cannot-block-render
+test file: test/chaos/host-env.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 1190162224697116947
+repro: CHAOS_REPRO='shared-debug-storage-cannot-block-render=AXic42BgYGBkYGRk4GIEs5ApuDBQAAAFfwA9' node --test test/chaos/host-env.test.ts
+
+--- hegel report ---
+const children_1 = [];
+const ops_1 = [
+    { op: "storage", state: { kind: "denied" } },
+    { op: "connect" },
+];
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AXic42BgYGBkYGRk4GIEs5ApuDBQAAAFfwA9")
+
+--- error ---
+Error: DOM depends on debug storage after step 2 (connect):
+clean storage: <md-input><div>
+            <p>example</p>
+            <ul>
+                
+            </ul>
+        </div></md-input>
+this storage:  <md-input></md-input>
+    at file:///Users/nick/code/markdown-input/test/chaos/host-env.test.ts:125:19
+    at Array.forEach (<anonymous>)
+    at sameDom (file:///Users/nick/code/markdown-input/test/chaos/host-env.test.ts:123:11)
+    at file:///Users/nick/code/markdown-input/test/chaos/host-env.test.ts:172:5
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)

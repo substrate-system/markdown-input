@@ -1,0 +1,26 @@
+property: published-types-resolve
+test id: published-types-resolve-css
+test file: test/chaos/package-types.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 13793322240861882277
+repro: CHAOS_REPRO='published-types-resolve-css=AXicY2IAAi5GBgQFAAEFABk=' node --test test/chaos/package-types.test.ts
+
+--- hegel report ---
+const subpath_1 = "css";
+const mode_1 = "bundler";
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AXicY2IAAi5GBgQFAAEFABk=")
+
+--- error ---
+Error: bundler, .mts, skipLibCheck true:
+TS2882 main.mts: Cannot find module or type declarations for side-effect import of '@substrate-system/markdown-input/css'.
+    at judgeCompile (file:///Users/nick/code/markdown-input/test/chaos/package-types.test.ts:150:15)
+    at async file:///Users/nick/code/markdown-input/test/chaos/package-types.test.ts:212:5
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

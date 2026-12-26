@@ -1,0 +1,41 @@
+property: direct-render-is-idempotent
+test id: direct-render-is-idempotent
+test file: test/chaos/rerender-content.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 13693868843541071255
+repro: CHAOS_REPRO='direct-render-is-idempotent=AXicY2VgYGAEQgYuRjALTEF5DAAClwAq' node --test test/chaos/rerender-content.test.ts
+
+--- hegel report ---
+const children_1 = [];
+const example_1 = null;
+const early_1 = 1;
+const late_1 = 0;
+const away_1 = 0;
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AXicY2VgYGAEQgYuRjALTEF5DAAClwAq")
+
+--- error ---
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
+  '<md-input><div>\n' +
+    '            <p>example</p>\n' +
+    '            <ul>\n' +
++   '                <li><div>\n' +
++   '            <p>example</p>\n' +
++   '            <ul>\n' +
+    '                \n' +
+    '            </ul>\n' +
++   '        </div></li>\n' +
++   '            </ul>\n' +
+    '        </div></md-input>'
+
+    at file:///Users/nick/code/markdown-input/test/chaos/rerender-content.test.ts:362:12
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

@@ -1,0 +1,48 @@
+property: host-env-emit-options
+test id: host-env-emit-nullish-options
+test file: test/chaos/host-env-base-class.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 963042632958613064
+repro: CHAOS_REPRO='host-env-emit-nullish-options=AXicY2IAAi5GBjjFBAABBwAb' node --test test/chaos/host-env-base-class.test.ts
+
+--- hegel report ---
+const method_1 = "emit";
+const init_1 = null;
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AXicY2IAAi5GBjjFBAABBwAb")
+
+--- error ---
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
++   heard: [],
++   threw: 'TypeError'
+-   heard: [
+-     [
+-       1,
+-       true,
+-       true,
+-       false,
+-       null
+-     ],
+-     [
+-       0,
+-       true,
+-       true,
+-       false,
+-       null
+-     ]
+-   ],
+-   threw: null
+  }
+
+    at file:///Users/nick/code/markdown-input/test/chaos/host-env-base-class.test.ts:193:12
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

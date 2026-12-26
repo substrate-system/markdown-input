@@ -1,0 +1,33 @@
+property: example-text-matches-attribute
+test id: example-text-matches-attribute-host-nodes
+test file: test/chaos/serialization.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 11650340519053872820
+repro: CHAOS_REPRO='example-text-matches-attribute-host-nodes=AXicY2dgYGBkZOBiZEBiMLKASAMQCwgBBVcAWg==' node --test test/chaos/serialization.test.ts
+
+--- hegel report ---
+const case_1 = {
+    nodes: [{ tag: "span", nested: true, where: "prepend", text: "0" }],
+    value: "",
+};
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AXicY2dgYGBkZOBiZEBiMLKASAMQCwgBBVcAWg==")
+
+--- error ---
+AssertionError [ERR_ASSERTION]: a host node was rewritten
++ actual - expected
+
+  [
++   '{"el":"http://www.w3.org/1999/xhtml SPAN","attrs":[],"kids":[{"el":"http://www.w3.org/1999/xhtml P","attrs":[],"kids":[],"shadow":null}],"shadow":null}'
+-   '{"el":"http://www.w3.org/1999/xhtml SPAN","attrs":[],"kids":[{"el":"http://www.w3.org/1999/xhtml P","attrs":[],"kids":["0"],"shadow":null}],"shadow":null}'
+  ]
+
+    at file:///Users/nick/code/markdown-input/test/chaos/serialization.test.ts:346:12
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)

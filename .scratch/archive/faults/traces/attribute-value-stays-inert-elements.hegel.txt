@@ -1,0 +1,26 @@
+property: attribute-value-stays-inert
+test id: attribute-value-stays-inert-elements
+test file: test/chaos/serialization.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 2977298206658745034
+repro: CHAOS_REPRO='attribute-value-stays-inert-elements=AXicY2cAAi5GEMkIBBAmlGJnBLIAA+kANw==' node --test test/chaos/serialization.test.ts
+
+--- hegel report ---
+const case_1 = { start: "created", first: "<b>", ops: [] };
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AXicY2cAAi5GEMkIBBAmlGJnBLIAA+kANw==")
+
+--- error ---
+AssertionError [ERR_ASSERTION]: elements in the paragraph at step 0 (start)
+
+1 !== 0
+
+    at file:///Users/nick/code/markdown-input/test/chaos/serialization.test.ts:223:16
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

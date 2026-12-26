@@ -1,0 +1,32 @@
+property: authored-content-conserved
+test id: authored-content-conserved--example-markup
+test file: test/chaos/rerender-content.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 17595953620181854955
+repro: CHAOS_REPRO='authored-content-conserved--example-markup=AXicRcixDQAACALBp9X99xWjxlBc+AQkQu1gr/DF21MJCABM' node --test test/chaos/rerender-content.test.ts
+
+--- hegel report ---
+const example_1 = ["<!--"];
+const children_1 = [{ kind: "element", tag: "span", note: null, kids: [] }];
+const route_1 = "detached";
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AXicRcixDQAACALBp9X99xWjxlBc+AQkQu1gr/DF21MJCABM")
+
+--- error ---
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
++ []
+- [
+-   '<0>'
+- ]
+
+    at file:///Users/nick/code/markdown-input/test/chaos/rerender-content.test.ts:135:12
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

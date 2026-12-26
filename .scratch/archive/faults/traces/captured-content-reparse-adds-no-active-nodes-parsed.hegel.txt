@@ -1,0 +1,23 @@
+property: captured-content-reparse-adds-no-active-nodes
+test id: captured-content-reparse-adds-no-active-nodes-parsed
+test file: test/chaos/serialization-tree.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 10691515304221084213
+repro: CHAOS_REPRO='captured-content-reparse-adds-no-active-nodes-parsed=AXicdcmxDQAADMIw2gWJ/w+GAyBLBhNJh7GvZgnsAFc=' node --test test/chaos/serialization-tree.test.ts
+
+--- hegel report ---
+const markup_1 = "<math><mtext><table><mglyph><style><img src=\"/probe.png\" onerror=\"__chaos.fire('hidden')\">";
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AXicdcmxDQAADMIw2gWJ/w+GAyBLBhNJh7GvZgnsAFc=")
+
+--- error ---
+AssertionError [ERR_ASSERTION]: inert markup ran after the render
+    at file:///Users/nick/code/markdown-input/test/chaos/serialization-tree.test.ts:263:12
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

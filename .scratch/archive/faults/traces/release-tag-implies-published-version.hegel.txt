@@ -1,0 +1,41 @@
+property: release-tag-implies-published-version
+test id: release-tag-implies-published-version
+test file: test/chaos/package-release.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 14165524116729956573
+repro: CHAOS_REPRO='release-tag-implies-published-version=AXicY2YAAi5GBgTFyAAAAU0AGw==' node --test test/chaos/package-release.test.ts
+
+--- hegel report ---
+WARNING: Shrinking has been running for more than 300 seconds and is making very slow progress, so it has been stopped. The smallest failing example found so far will be reported. Re-running the test will resume shrinking from there, and may take this long again before stopping.
+const fault_1 = "none";
+const bump_1 = "patch";
+const retry_1 = false;
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AXicY2YAAi5GBgTFyAAAAU0AGw==")
+
+--- error ---
+Error: release exits 2, 0 publish requests: v0.0.1 is pushed but not published
+/Users/nick/code/markdown-input/node_modules/vite/types/hot.d.ts
+/Users/nick/code/markdown-input/node_modules/vite/types/importGlob.d.ts
+/Users/nick/code/markdown-input/node_modules/vite/types/importMeta.d.ts
+/Users/nick/code/markdown-input/node_modules/vite/client.d.ts
+npm error code 2
+npm error path /private/var/folders/wc/j7p9ktnx3d99v5xm95s9h2480000gn/T/md-input-release-NkMJ4i/repo
+npm error command failed
+npm error command sh -c npm run build
+npm error A complete log of this run can be found in: /private/var/folders/wc/j7p9ktnx3d99v5xm95s9h2480000gn/T/md-input-release-NkMJ4i/home/npm-cache/_logs/2026-12-23T22_13_28_153Z-debug-0.log
+npm error code 2
+npm error path /private/var/folders/wc/j7p9ktnx3d99v5xm95s9h2480000gn/T/md-input-release-NkMJ4i/repo
+npm error command failed
+npm error command sh -c git push --follow-tags && npm publish
+npm error A complete log of this run can be found in: /private/var/folders/wc/j7p9ktnx3d99v5xm95s9h2480000gn/T/md-input-release-NkMJ4i/home/npm-cache/_logs/2026-12-23T22_12_42_450Z-debug-0.log
+    at checkTags (file:///Users/nick/code/markdown-input/test/chaos/package-release.test.ts:54:15)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

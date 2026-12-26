@@ -1,0 +1,33 @@
+property: instance-update-isolation
+test id: instance-update-isolation-late
+test file: test/chaos/serialization.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 17656269805793856723
+repro: CHAOS_REPRO='instance-update-isolation-late=AAMAAAAEAAAAAAAKAQAAAAEEAQAAAGEAAAA=' node --test test/chaos/serialization.test.ts
+
+--- hegel report ---
+const case_1 = { value: "", tag: "p", text: "a" };
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AAMAAAAEAAAAAAAKAQAAAAEEAQAAAGEAAAA=")
+
+--- error ---
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
+  '<div>\n' +
+    '            <p>example</p>\n' +
+    '            <ul>\n' +
++   '                <li><p></p></li>\n' +
+-   '                <li><p>a</p></li>\n' +
+    '            </ul>\n' +
+    '        </div>'
+
+    at file:///Users/nick/code/markdown-input/test/chaos/serialization.test.ts:814:12
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

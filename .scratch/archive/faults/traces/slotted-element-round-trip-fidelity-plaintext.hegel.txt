@@ -1,0 +1,33 @@
+property: slotted-element-round-trip-fidelity
+test id: slotted-element-round-trip-fidelity-plaintext
+test file: test/chaos/serialization-tree.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 13486587849051976832
+repro: CHAOS_REPRO='slotted-element-round-trip-fidelity-plaintext=AXicY2VgYGBkZOBiZAABCMUIhAAB5AAg' node --test test/chaos/serialization-tree.test.ts
+
+--- hegel report ---
+const children_1 = [
+    { k: "el", ns: "html", tag: "plaintext", attrs: [], kids: [] },
+];
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AXicY2VgYGBkZOBiZAABCMUIhAAB5AAg")
+
+--- error ---
+AssertionError [ERR_ASSERTION]: children changed or missing in: "<div>\n            <p>example</p>\n            <ul>\n                <li><plaintext></plaintext></li>\n            </ul>\n        </div></plaintext></li></ul></div>"
++ actual - expected
+
++ [
++   '<plaintext></plaintext>'
++ ]
+- []
+
+    at survives (file:///Users/nick/code/markdown-input/test/chaos/serialization-tree.test.ts:69:12)
+    at async file:///Users/nick/code/markdown-input/test/chaos/serialization-tree.test.ts:172:5
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

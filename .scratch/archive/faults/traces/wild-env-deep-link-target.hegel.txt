@@ -1,0 +1,27 @@
+property: wild-env-deep-link-target
+test id: wild-env-deep-link-target
+test file: test/chaos/wild-env-late.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 15825001399917159443
+repro: CHAOS_REPRO='wild-env-deep-link-target=AXicY2MAAi5GIMHIyACBEC4DAAIdACI=' node --test test/chaos/wild-env-late.test.ts
+
+--- hegel report ---
+const order_1 = "state-first";
+const stylesheet_1 = false;
+const examples_1 = [];
+const shape_1 = { before: [], after: [], depth: 0 };
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AXicY2MAAi5GIMHIyACBEC4DAAIdACI=")
+
+--- error ---
+Error: :target: div "spot", md-input null
+    at same (file:///Users/nick/code/markdown-input/test/chaos/wild-env-late.test.ts:77:15)
+    at file:///Users/nick/code/markdown-input/test/chaos/wild-env-late.test.ts:139:5
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)

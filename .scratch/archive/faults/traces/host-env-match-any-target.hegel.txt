@@ -1,0 +1,28 @@
+property: host-env-match-returns-element-or-null
+test id: host-env-match-any-target
+test file: test/chaos/host-env-base-class.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 17918611986140985156
+repro: CHAOS_REPRO='host-env-match-any-target=AAEAAAAACgEAAAAI' node --test test/chaos/host-env-base-class.test.ts
+
+--- hegel report ---
+const kind_1 = "document";
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AAEAAAAACgEAAAAI")
+
+--- error ---
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ 'threw TypeError'
+- 'null'
+
+    at file:///Users/nick/code/markdown-input/test/chaos/host-env-base-class.test.ts:318:12
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

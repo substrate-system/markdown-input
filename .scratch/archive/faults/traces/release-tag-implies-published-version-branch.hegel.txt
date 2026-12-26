@@ -1,0 +1,40 @@
+property: release-tag-implies-published-version
+test id: release-tag-implies-published-version-branch
+test file: test/chaos/package-release.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 6682219450611791834
+repro: CHAOS_REPRO='release-tag-implies-published-version-branch=AAMAAAAACgEAAAADAAoBAAAAAAEA' node --test test/chaos/package-release.test.ts
+
+--- hegel report ---
+const fault_1 = "remote-ahead";
+const bump_1 = "patch";
+const retry_1 = false;
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AAMAAAAACgEAAAADAAoBAAAAAAEA")
+
+--- error ---
+Error: release exits 1, 0 publish requests: v0.0.1 is pushed but not published; v0.0.1 is not on the release branch
+To /private/var/folders/wc/j7p9ktnx3d99v5xm95s9h2480000gn/T/md-input-release-keNEAX/remote.git
+ * [new tag]         v0.0.1 -> v0.0.1
+ ! [rejected]        main -> main (fetch first)
+error: failed to push some refs to '/private/var/folders/wc/j7p9ktnx3d99v5xm95s9h2480000gn/T/md-input-release-keNEAX/remote.git'
+hint: Updates were rejected because the remote contains work that you do not
+hint: have locally. This is usually caused by another repository pushing to
+hint: the same ref. If you want to integrate the remote changes, use
+hint: 'git pull' before pushing again.
+hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+npm error code 1
+npm error path /private/var/folders/wc/j7p9ktnx3d99v5xm95s9h2480000gn/T/md-input-release-keNEAX/repo
+npm error command failed
+npm error command sh -c git push --follow-tags && npm publish
+npm error A complete log of this run can be found in: /private/var/folders/wc/j7p9ktnx3d99v5xm95s9h2480000gn/T/md-input-release-keNEAX/home/npm-cache/_logs/2026-12-23T22_24_19_141Z-debug-0.log
+    at checkTags (file:///Users/nick/code/markdown-input/test/chaos/package-release.test.ts:54:15)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

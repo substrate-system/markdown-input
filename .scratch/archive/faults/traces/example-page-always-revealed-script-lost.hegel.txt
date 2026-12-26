@@ -1,0 +1,23 @@
+property: example-page-always-revealed
+test id: example-page-always-revealed-script-lost
+test file: test/chaos/host-env-demo.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 7569489609241590698
+repro: CHAOS_REPRO='example-page-always-revealed-script-lost=AXicY2IAAi5GBgQFAAEFABk=' node --test test/chaos/host-env-demo.test.ts
+
+--- hegel report ---
+const script_1 = { kind: "status", at: 0 };
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AXicY2IAAi5GBgQFAAEFABk=")
+
+--- error ---
+Error: still hidden after 5000 ms
+    at file:///Users/nick/code/markdown-input/test/chaos/host-env-demo.test.ts:162:15
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

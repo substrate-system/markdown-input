@@ -1,0 +1,28 @@
+property: one-observer-iff-connected
+test id: one-observer-iff-connected
+test file: test/chaos/host-env-observer.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 13030445727279822446
+repro: CHAOS_REPRO='one-observer-iff-connected=AXic42QAAi5GIMHIyAhjoItA+QyMDAAH6gBK' node --test test/chaos/host-env-observer.test.ts
+
+--- hegel report ---
+const children_1 = ["x-mover"];
+const budget_1 = 1;
+const ops_1 = [{ op: "append-a" }];
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AXic42QAAi5GIMHIyAhjoItA+QyMDAAH6gBK")
+
+--- error ---
+Error: after step 1 (append-a) the element is connected and has 2 live observers, at most 1 allowed
+    at file:///Users/nick/code/markdown-input/test/chaos/host-env-observer.test.ts:138:19
+    at Array.forEach (<anonymous>)
+    at bounded (file:///Users/nick/code/markdown-input/test/chaos/host-env-observer.test.ts:134:10)
+    at file:///Users/nick/code/markdown-input/test/chaos/host-env-observer.test.ts:182:5
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)

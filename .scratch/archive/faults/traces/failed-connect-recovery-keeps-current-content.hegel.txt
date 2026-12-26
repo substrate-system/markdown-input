@@ -1,0 +1,35 @@
+property: failed-connect-recovery-keeps-current-content
+test id: failed-connect-recovery-keeps-current-content
+test file: test/chaos/rerender-recovery.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 4719984494665579342
+repro: CHAOS_REPRO='failed-connect-recovery-keeps-current-content=AXicPYlBCgAACMIm3YL+/92ILD3oWAESKSY7cg+t47VPAwwhAFw=' node --test test/chaos/rerender-recovery.test.ts
+
+--- hegel report ---
+const children_1 = [{ kind: "element", tag: "span", note: null, kids: [] }];
+const example_1 = null;
+const from_1 = "detached";
+const edits_1 = [{ op: "remove", at: 0 }];
+const move_1 = "reappend";
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AXicPYlBCgAACMIm3YL+/92ILD3oWAESKSY7cg+t47VPAwwhAFw=")
+
+--- error ---
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   '<span data-wl="0"></span>'
++ ]
+- []
+
+    at assertCurrent (file:///Users/nick/code/markdown-input/test/chaos/rerender-recovery.test.ts:169:12)
+    at file:///Users/nick/code/markdown-input/test/chaos/rerender-recovery.test.ts:186:5
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)

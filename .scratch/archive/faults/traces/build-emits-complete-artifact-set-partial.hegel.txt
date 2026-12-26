@@ -1,0 +1,24 @@
+property: build-emits-complete-artifact-set
+test id: build-emits-complete-artifact-set-partial
+test file: test/chaos/package.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 4684681765562273245
+repro: CHAOS_REPRO='build-emits-complete-artifact-set-partial=AXicY2IAAi5GBjjFCAABBgAa' node --test test/chaos/package.test.ts
+
+--- hegel report ---
+const step_1 = { tool: "esbuild", call: 0 };
+const mode_1 = "after";
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AXicY2IAAi5GBjjFCAABBgAa")
+
+--- error ---
+Error: build exit 1 left index.cjs index.cjs.map, and npm pack accepted it
+    at file:///Users/nick/code/markdown-input/test/chaos/package.test.ts:190:15
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

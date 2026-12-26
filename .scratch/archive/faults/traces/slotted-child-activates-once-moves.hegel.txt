@@ -1,0 +1,36 @@
+property: slotted-child-activates-once
+test id: slotted-child-activates-once-moves
+test file: test/chaos/serialization-effects.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 3580577772720543978
+repro: CHAOS_REPRO='slotted-child-activates-once-moves=AXicY2dgYGBkZOBiZAAxGGAMhAgAA5oALw==' node --test test/chaos/serialization-effects.test.ts
+
+--- hegel report ---
+const kinds_1 = ["image"];
+const order_1 = "early";
+const moves_1 = ["reappend"];
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AXicY2dgYGBkZOBiZAAxGGAMhAgAA5oALw==")
+
+--- error ---
+AssertionError [ERR_ASSERTION]: effects added by each move
++ actual - expected
+
+  [
+    [
++     1
+-     0
+    ]
+  ]
+
+    at file:///Users/nick/code/markdown-input/test/chaos/serialization-effects.test.ts:194:12
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at process.processImmediate (node:internal/timers:541:9)
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

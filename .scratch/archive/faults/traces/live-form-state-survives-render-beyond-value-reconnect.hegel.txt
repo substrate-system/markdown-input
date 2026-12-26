@@ -1,0 +1,29 @@
+property: live-form-state-survives-render
+test id: live-form-state-survives-render-beyond-value-reconnect
+test file: test/chaos/editor-forms-beyond.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 17802632665449902039
+repro: CHAOS_REPRO='live-form-state-survives-render-beyond-value-reconnect=AXicY2NgYGBkZOBiZAAxkJkAAiwAIw==' node --test test/chaos/editor-forms-beyond.test.ts
+
+--- hegel report ---
+const state set_1 = ["file"];
+const operations_1 = ["move"];
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AXicY2NgYGBkZOBiZAAxkJkAAiwAIw==")
+
+--- error ---
+Error: control state differs after operation 1 (move):
+md-input: {"file":[],"indeterminate":false,"validity":true,"caret":[0,0]}
+div:      {"file":["chosen.txt"],"indeterminate":false,"validity":true,"caret":[0,0]}
+    at differ (file:///Users/nick/code/markdown-input/test/chaos/editor-forms-beyond.test.ts:135:11)
+    at file:///Users/nick/code/markdown-input/test/chaos/editor-forms-beyond.test.ts:227:13
+    at async drive (file:///Users/nick/code/markdown-input/test/chaos/editor-forms-beyond.test.ts:116:13)
+    at async file:///Users/nick/code/markdown-input/test/chaos/editor-forms-beyond.test.ts:214:9
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

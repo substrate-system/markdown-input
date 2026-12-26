@@ -1,5 +1,7 @@
 # ADR-001: Build on the `WebComponent` base class
 
+**Status:** Superseded by [ADR-010](ADR-010-microtags-builder.md)
+
 **Date:** 2026-07-28
 
 ## Context

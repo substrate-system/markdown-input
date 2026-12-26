@@ -1,0 +1,35 @@
+property: slotted-component-load-order
+test id: slotted-component-load-order-markdown-area
+test file: test/chaos/load-timing-slotted.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 2091524074799582679
+repro: CHAOS_REPRO='slotted-component-load-order-markdown-area=AXicY2UAAi5GIMHEyACCEA4DAAHeACE=' node --test test/chaos/load-timing-slotted.test.ts
+
+--- hegel report ---
+const leading_1 = 2;
+const text_1 = [];
+const fallback_1 = false;
+const attrs_1 = [];
+const wrap_1 = "";
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AXicY2UAAi5GIMHEyACCEA4DAAHeACE=")
+
+--- error ---
+AssertionError [ERR_ASSERTION]: value depends on definition order for "<markdown-area>\n\n</markdown-area>"
++ actual - expected
+
+  [
++   ''
+-   '\n'
+  ]
+
+    at commutes (file:///Users/nick/code/markdown-input/test/chaos/load-timing-slotted.test.ts:46:12)
+    at async file:///Users/nick/code/markdown-input/test/chaos/load-timing-slotted.test.ts:120:5
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

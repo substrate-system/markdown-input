@@ -1,0 +1,43 @@
+property: reconnect-render-fixed-point
+test id: reconnect-render-fixed-point
+test file: test/chaos/rerender.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 16150716215352358065
+repro: CHAOS_REPRO='reconnect-render-fixed-point=AXicY2NgYGAEQgYuIAYyGWEMBgACCAAi' node --test test/chaos/rerender.test.ts
+
+--- hegel report ---
+const children_1 = [];
+const example_1 = null;
+const route_1 = "detached";
+const moves_1 = ["reappend"];
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AXicY2NgYGAEQgYuIAYyGWEMBgACCAAi")
+
+--- error ---
+AssertionError [ERR_ASSERTION]: outerHTML changed at connect 2
++ actual - expected
+
+  '<md-input><div>\n' +
+    '            <p>example</p>\n' +
+    '            <ul>\n' +
++   '                <li><div>\n' +
++   '            <p>example</p>\n' +
++   '            <ul>\n' +
+    '                \n' +
+    '            </ul>\n' +
++   '        </div></li>\n' +
++   '            </ul>\n' +
+    '        </div></md-input>'
+
+    at file:///Users/nick/code/markdown-input/test/chaos/rerender.test.ts:55:16
+    at Array.forEach (<anonymous>)
+    at assertFixed (file:///Users/nick/code/markdown-input/test/chaos/rerender.test.ts:54:10)
+    at file:///Users/nick/code/markdown-input/test/chaos/rerender.test.ts:68:5
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)

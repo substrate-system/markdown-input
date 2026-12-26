@@ -1,0 +1,55 @@
+property: host-env-emit-options
+test id: host-env-emit-composed
+test file: test/chaos/host-env-base-class.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 9651383195740184257
+repro: CHAOS_REPRO='host-env-emit-composed=AXicY2MAAi5GBjjFyMgIYTCBWAADbQAw' node --test test/chaos/host-env-base-class.test.ts
+
+--- hegel report ---
+const method_1 = "emit";
+const depth_1 = 1;
+const init_1 = { composed: true };
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AXicY2MAAi5GBjjFyMgIYTCBWAADbQAw")
+
+--- error ---
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
+    heard: [
+      [
+        2,
+        true,
+        true,
++       false,
+-       true,
+        null
+      ],
+-     [
+-       1,
+-       true,
+-       true,
+-       true,
+-       null
+-     ],
+-     [
+-       0,
+-       true,
+-       true,
+-       true,
+-       null
+-     ]
+    ],
+    threw: null
+  }
+
+    at file:///Users/nick/code/markdown-input/test/chaos/host-env-base-class.test.ts:159:12
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)

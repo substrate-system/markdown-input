@@ -1,0 +1,27 @@
+property: build-emits-complete-artifact-set
+test id: build-emits-complete-artifact-set
+test file: test/chaos/package.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 14881465240586451024
+repro: CHAOS_REPRO='build-emits-complete-artifact-set=AAEAAAAACgEAAAAA' node --test test/chaos/package.test.ts
+
+--- hegel report ---
+const dist_1 = "absent";
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AAEAAAAACgEAAAAA")
+
+--- error ---
+Error: build exit 2, missing: index.min.js index.css index.min.css, empty: none
+error TS5011: The common source directory of 'tsconfig.build.json' is './src'. The 'rootDir' setting must be explicitly set to this or another path to adjust your output's file layout.
+/Users/nick/code/markdown-input/node_modules/typescript/lib/lib.es2022.error.d.ts
+    at judgeBuild (file:///Users/nick/code/markdown-input/test/chaos/package.test.ts:130:15)
+    at file:///Users/nick/code/markdown-input/test/chaos/package.test.ts:147:5
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)

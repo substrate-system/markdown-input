@@ -1,0 +1,42 @@
+property: wild-dom-xhtml-page
+test id: wild-dom-xhtml-page
+test file: test/chaos/wild-dom-fresh.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 13953422230424666444
+repro: CHAOS_REPRO='wild-dom-xhtml-page=AAMAAAAACgEAAAABAAoBAAAAAgEA' node --test test/chaos/wild-dom-fresh.test.ts
+
+--- hegel report ---
+const example_1 = "a & b";
+const kids_1 = [];
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AAMAAAAACgEAAAABAAoBAAAAAgEA")
+
+--- error ---
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
++   errors: 1,
+-   errors: 0,
+    items: 0,
++   rendered: false,
++   shown: undefined,
++   text: undefined
+-   rendered: true,
+-   shown: 'a & b',
+-   text: '\n                \n            '
+  }
+
+    at file:///Users/nick/code/markdown-input/test/chaos/wild-dom-fresh.test.ts:509:16
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at process.processImmediate (node:internal/timers:541:9)
+    at async scoped (file:///Users/nick/code/markdown-input/test/chaos/wild-dom-fresh.test.ts:49:9)
+    at async file:///Users/nick/code/markdown-input/test/chaos/wild-dom-fresh.test.ts:482:5
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

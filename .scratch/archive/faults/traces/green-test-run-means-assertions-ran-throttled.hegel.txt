@@ -1,0 +1,32 @@
+property: green-test-run-means-assertions-ran
+test id: green-test-run-means-assertions-ran-throttled
+test file: test/chaos/tooling.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 3667785305256013824
+repro: CHAOS_REPRO='green-test-run-means-assertions-ran-throttled=AAIAAAAACgEAAAABAAoBAAAADA==' node --test test/chaos/tooling.test.ts
+
+--- hegel report ---
+const cpuSlowdown_1 = 12;
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AAIAAAAACgEAAAABAAoBAAAADA==")
+
+--- error ---
+Error: npm test exited 0 with no plan, 0 ok, 0 not ok:
+npm notice run @substrate-system/markdown-input@0.0.0 test
+npm notice run esbuild ./test/index.ts --bundle | tapout
+# Running tests in chromium
+TAP version 13
+# slow
+# throttled
+Tests auto-finished (no explicit completion detected)
+    at judgeGreen (file:///Users/nick/code/markdown-input/test/chaos/tooling/lib.ts:148:15)
+    at file:///Users/nick/code/markdown-input/test/chaos/tooling.test.ts:161:5
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

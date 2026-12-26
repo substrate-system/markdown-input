@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Host operations</title>
+    <!--
+      Host operations on md-input, one button each. Bombadil clicks
+      them in random order. The page only does what a host page would
+      do and records facts. The specifications judge them.
+
+      Query parameters:
+      - authored=text      author text between the tags
+      - authored=textarea  author a fallback textarea instead
+      - bare=1             a bare markdown-area in place of the
+                           md-input, as a positive control
+      - ops=a,b            show only these operations (default: all)
+    -->
+    <script type="module" src="/sut.js"></script>
+</head>
+<body>
+    <form id="controls" onsubmit="return false">
+        <input id="value" name="value" type="text" aria-label="value">
+        <button type="button" id="set">set placeholder</button>
+        <button type="button" id="reappend">re-append</button>
+        <button type="button" id="move">move to other parent</button>
+        <button type="button" id="clone">replace with clone</button>
+        <button type="button" id="reparse">grow parent innerHTML</button>
+        <button type="button" id="add">add to value</button>
+        <button type="button" id="clear">clear value</button>
+        <button type="button" id="debug">toggle DEBUG</button>
+    </form>
+    <main>
+        <section id="a"></section>
+        <section id="b"></section>
+    </main>
+    <script type="module">
+        const params = new URLSearchParams(location.search)
+        const authored = params.get('authored')
+        const only = params.get('ops')?.split(',')
+        const tag = params.has('bare') ? 'markdown-area' : 'md-input'
+        const a = document.querySelector('#a')
+        const b = document.querySelector('#b')
+        const field = document.querySelector('#value')
+
+        const lab = window.__lab = {
+            // how often each operation ran
+            counts: {},
+            // the first operation that changed what it should have kept
+            drifted: null,
+            // `outside()` of an empty instance
+            template: 0,
+            current: () => document.querySelector(`main ${tag}`),
+            editor: el => el.matches('markdown-area') ?
+                el :
+                el.querySelector(':scope > markdown-area'),
+            // The number of elements that are not in the editor.
+            outside: el => el.querySelectorAll('*').length -
+                (lab.editor(el)?.querySelectorAll('*').length ?? 0)
+        }
+
+        const empty = document.createElement(tag)
+        a.append(empty)
+        lab.template = lab.outside(empty)
+        empty.remove()
+
+        const start = document.createElement(tag)
+        const text = 'some **bold** text'
+        if (authored === 'text') start.append(text)
+        if (authored === 'textarea') {
+            const fallback = document.createElement('textarea')
+            fallback.defaultValue = text
+            start.append(fallback)
+        }
+        a.append(start)
+
+        // Run an operation and note when it changes what `read` returns.
+        // Both readings are in one task, so nothing the user does can
+        // come between them.
+        function keeps (operation, read, run) {
+            const before = read()
+            run()
+            const now = read()
+            if (before !== now) lab.drifted ??= { operation, before, now }
+        }
+
+        // A move keeps the markup, and the toolbar and the editor stay
+        // the same nodes.
+        function moves (operation, el, run) {
+            const nodes = Array.from(el.childNodes)
+            keeps(operation, () => {
+                const same = el.childNodes.length === nodes.length &&
+                    nodes.every((node, i) => node === el.childNodes[i])
+                return `${same ? 'same' : 'other'} nodes: ${el.outerHTML}`
+            }, run)
+        }
+
+        // A copy has new nodes and keeps the value.
+        const value = () => lab.editor(lab.current())?.value
+
+        const ops = {
+            set (el) {
+                el.setAttribute('placeholder', field.value)
+            },
+            reappend (el) {
+                moves('reappend', el, () => el.parentElement.append(el))
+            },
+            move (el) {
+                const other = el.parentElement === a ? b : a
+                moves('move', el, () => other.append(el))
+            },
+            clone (el) {
+                keeps('clone', value, () => {
+                    el.replaceWith(el.cloneNode(true))
+                })
+            },
+            reparse (el) {
+                keeps('reparse', value, () => {
+                    el.parentElement.innerHTML += '<hr>'
+                })
+            },
+            add (el) {
+                lab.editor(el).value += ' and *more*'
+            },
+            clear (el) {
+                lab.editor(el).value = ''
+            },
+            debug () {
+                // An unbalanced parenthesis, as a stray keystroke or
+                // another library on the origin could leave behind.
+                if (localStorage.getItem('DEBUG') === null) {
+                    localStorage.setItem('DEBUG', '(')
+                } else {
+                    localStorage.removeItem('DEBUG')
+                }
+            }
+        }
+
+        for (const [name, run] of Object.entries(ops)) {
+            const button = document.getElementById(name)
+            if (only && !only.includes(name)) button.remove()
+            button.addEventListener('click', () => {
+                lab.counts[name] = (lab.counts[name] ?? 0) + 1
+                run(lab.current())
+            })
+        }
+        if (only && !only.includes('set')) field.remove()
+    </script>
+</body>
+</html>

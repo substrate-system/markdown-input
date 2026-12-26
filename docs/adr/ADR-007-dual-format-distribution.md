@@ -1,5 +1,7 @@
 # ADR-007: Ship ESM and CJS, keep compiled output out of git
 
+**Status:** Superseded by [ADR-020](ADR-020-conditional-builds.md)
+
 **Date:** 2026-07-28
 
 ## Context

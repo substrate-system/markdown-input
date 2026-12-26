@@ -1,0 +1,28 @@
+property: wild-env-outage-keeps-loaded-children
+test id: wild-env-outage-keeps-loaded-children
+test file: test/chaos/wild-env-late.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 2574464398413409773
+repro: CHAOS_REPRO='wild-env-outage-keeps-loaded-children=AXicY2cAAi5GIMEIoWA8RgYQhIoBAAUTADk=' node --test test/chaos/wild-env-late.test.ts
+
+--- hegel report ---
+const kind_1 = "frame";
+const outage_1 = { status: 503, body: "" };
+const order_1 = "state-first";
+const examples_1 = [];
+const shape_1 = { before: [], after: [], depth: 0 };
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AXicY2cAAi5GIMEIoWA8RgYQhIoBAAUTADk=")
+
+--- error ---
+Error: frame is loaded: div true, md-input false
+    at same (file:///Users/nick/code/markdown-input/test/chaos/wild-env-late.test.ts:77:15)
+    at outage (file:///Users/nick/code/markdown-input/test/chaos/wild-env-late.test.ts:299:5)
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

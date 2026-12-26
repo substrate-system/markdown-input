@@ -1,0 +1,49 @@
+property: instance-update-isolation
+test id: instance-update-isolation
+test file: test/chaos/serialization.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 3248340963478804309
+repro: CHAOS_REPRO='instance-update-isolation=AXicbYmxDQAACMKKo4P/n6sOmpgIQwMNQMJF52DuF2ttdjUBFaoAfw==' node --test test/chaos/serialization.test.ts
+
+--- hegel report ---
+const moves_1 = [
+    { op: "attach", who: 0 },
+    { op: "prepend", who: 1, into: 0 },
+    { op: "write", who: 0, value: "" },
+];
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AXicbYmxDQAACMKKo4P/n6sOmpgIQwMNQMJF52DuF2ttdjUBFaoAfw==")
+
+--- error ---
+AssertionError [ERR_ASSERTION]: a write changed another instance
++ actual - expected
+
++ [
++   {
++     at: 2,
++     now: '<div>\n' +
++       '            <p></p>\n' +
++       '            <ul>\n' +
++       '                \n' +
++       '            </ul>\n' +
++       '        </div>',
++     was: '<div>\n' +
++       '            <p>start-1</p>\n' +
++       '            <ul>\n' +
++       '                \n' +
++       '            </ul>\n' +
++       '        </div>'
++   }
++ ]
+- []
+
+    at isolation (file:///Users/nick/code/markdown-input/test/chaos/serialization.test.ts:735:12)
+    at async file:///Users/nick/code/markdown-input/test/chaos/serialization.test.ts:745:5
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

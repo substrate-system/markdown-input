@@ -1,0 +1,27 @@
+property: wild-dom-nested-instances-scale
+test id: wild-dom-nested-instances-scale
+test file: test/chaos/wild-dom.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 9486781377151704671
+repro: CHAOS_REPRO='wild-dom-nested-instances-scale=AAIAAAAACgEAAAAsAAoBAAAAAA==' node --test test/chaos/wild-dom.test.ts
+
+--- hegel report ---
+const n_1 = 44;
+const how_1 = "dom";
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AAIAAAAACgEAAAAsAAoBAAAAAA==")
+
+--- error ---
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+43 !== 44
+
+    at file:///Users/nick/code/markdown-input/test/chaos/wild-dom.test.ts:240:16
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

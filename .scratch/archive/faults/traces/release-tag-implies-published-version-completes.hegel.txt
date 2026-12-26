@@ -1,0 +1,38 @@
+property: release-tag-implies-published-version
+test id: release-tag-implies-published-version-completes
+test file: test/chaos/package-release.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 8851667656790890398
+repro: CHAOS_REPRO='release-tag-implies-published-version-completes=AAEAAAAACgEAAAAA' node --test test/chaos/package-release.test.ts
+
+--- hegel report ---
+const bump_1 = "patch";
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AAEAAAAACgEAAAAA")
+
+--- error ---
+Error: npm version exit 2, tags pushed: 0
+npm notice run npm run lint && stylelint src/*.css
+npm notice run @substrate-system/markdown-input@0.0.0 lint
+npm notice run eslint "./**/*.{ts,js}"
+
+src/index.css
+  [2m8:1[22m  [31m[31m✖[39m  Expected selector "md-input" to come before selector "md-input:not(:defined)", at line 4  [2mno-descending-specificity[22m
+
+[31m✖[39m 1 problem ([31m1 error[39m, [33m0 warnings[39m)
+
+npm error code 2
+npm error path /private/var/folders/wc/j7p9ktnx3d99v5xm95s9h2480000gn/T/md-input-release-89Kxoa/repo
+npm error command failed
+npm error command sh -c npm run lint && stylelint src/*.css
+npm error A complete log of this run can be found in: /private/var/folders/wc/j7p9ktnx3d99v5xm95s9h2480000gn/T/md-input-release-89Kxoa/home/npm-cache/_logs/2026-12-23T22_10_33_782Z-debug-0.log
+    at file:///Users/nick/code/markdown-input/test/chaos/package-release.test.ts:74:15
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)

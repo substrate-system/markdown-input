@@ -1,0 +1,41 @@
+property: green-test-run-means-assertions-ran
+test id: green-test-run-means-assertions-ran-wording
+test file: test/chaos/tooling.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 2298033998260769525
+repro: CHAOS_REPRO='green-test-run-means-assertions-ran-wording=AXicY2IAAi5GBjjFBAABBwAb' node --test test/chaos/tooling.test.ts
+
+--- hegel report ---
+const subject_1 = "saving";
+const phrase_1 = "Failed is shown";
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AXicY2IAAi5GBjjFBAABBwAb")
+
+--- error ---
+Error: npm test exited 1 with plan 1..1, 1 ok, 0 not ok:
+npm notice run @substrate-system/markdown-input@0.0.0 test
+npm notice run esbuild ./test/index.ts --bundle | tapout
+# Running tests in chromium
+TAP version 13
+# noise
+ok 1 saving Failed is shown
+
+1..1
+# tests 1
+# pass  1
+
+# ok
+Tests auto-finished (no explicit completion detected)
+Error running tests: Error: Tests failed
+    at runTestsInBrowser (file:///Users/nick/code/markdown-input/node_modules/@substrate-system/tapout/dist/index.js:148:17)
+    at async main (file:///Users/nick/code/markdown-input/node_modules/@substrate-system/tapout/dist/cli.js:108:5)
+    at judgeNoise (file:///Users/nick/code/markdown-input/test/chaos/tooling.test.ts:185:15)
+    at async file:///Users/nick/code/markdown-input/test/chaos/tooling.test.ts:209:5
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

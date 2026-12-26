@@ -1,50 +1,70 @@
 # Glossary
 
-The vocabulary specific to this template. Standard web-component terms
-(`connectedCallback`, `observedAttributes`, Shadow DOM, ESM/CJS) are not
-defined here -- see
+The vocabulary of `<md-input>`. Standard web-component terms
+(`connectedCallback`, light DOM, hydration, ESM/CJS) are not defined
+here -- see
 [MDN](https://developer.mozilla.org/en-US/docs/Web/API/Web_components).
 
-## Template
+## Element
 
-Words used while turning this repo into a new component repo.
+The parts of the element, and what a page writes.
 
-**Scaffold** -- The one-shot `node ./bin/cli.js` run that prompts for the
-four template variables, substitutes them across the tracked source, and
-then deletes `bin/` along with its own dev dependencies from
-`package.json`. It cannot be run twice.
+**Editor** -- The one `<markdown-area>` inside an `<md-input>`. It is the
+form field and the textbox: it owns the value, validation, the selection
+and undo. See [ADR-013](adr/ADR-013-plain-wrapper.md).
+_Avoid_: textarea, input, inner element.
 
-**Template Variable** -- A Handlebars placeholder such as
-`{{component-name}}` that Scaffold replaces. Substitution covers
-`example/`, `src/`, `test/index.ts`, `package.json`, and
-`README.example.md`.
+**Toolbar** -- The element with `role="toolbar"` that an `<md-input>`
+renders before its editor. It holds nine buttons, one for each of nine
+format commands. See [ADR-015](adr/ADR-015-toolbar-markup.md).
+_Avoid_: menu, button bar.
 
-**`package-name`** -- The npm package name, including any namespace.
-Example: `@alice/cool-component`.
+**Format command** -- A named edit that the editor's `format()` applies
+to the selection, such as `bold` or `task-list`. A toolbar button names
+its command in `data-command`.
+_Avoid_: action, shortcut (a shortcut is a key that runs a command).
 
-**`component-name`** -- The custom element name as written in HTML, and
-the key registered in `HTMLElementTagNameMap`. Example: `cool-component`.
+**Forwarded attribute** -- One of the thirteen attributes that an
+`<md-input>` copies to its editor and keeps in step, such as `name` or
+`placeholder`. `input-id` is forwarded as `id`. See
+[ADR-016](adr/ADR-016-forwarded-attributes.md).
+_Avoid_: reflected attribute (reflection is between a property and an
+attribute of the same element).
 
-**`gh-namespace`** -- The GitHub user or org, the first path segment of
-the repository URL. Example: `alice`.
+**Default value** -- The text the editor starts with, and goes back to
+when its form is reset. It is read once from the content between the
+tags of `<md-input>`, or is given to `MdInput.render()` as `children`.
+_Avoid_: initial value, `value` attribute (there is none).
 
-**`repo-name`** -- The GitHub repository name, the last path segment of
-the repository URL. Example: `cool-component`.
+**Fallback textarea** -- A `<textarea>` that a page writes between the
+tags of `<md-input>`. It is a working form field when the script never
+arrives. When the element renders, its text becomes the default value
+and the textarea is removed. See
+[ADR-014](adr/ADR-014-content-model.md).
 
-**Example README** -- `README.example.md`, the README for the *generated*
-component. Scaffold renders it over `README.md` and removes the original,
-so the template's own README does not survive scaffolding.
+## Builds
 
-## Component
+One import path has three builds. Export conditions choose between them.
+See [ADR-020](adr/ADR-020-conditional-builds.md).
 
-Words used while writing the component itself.
+**Server build** -- The build for Node and Workers, and for anything that
+sets no other condition. It has `MdInput.render()`, loads without a DOM,
+and is the only build that also ships as CommonJS.
 
-**`Example`** -- The placeholder class name exported from `src/index.ts`.
-Scaffold does not rename it, since the class name is not a template
-variable. Rename it by hand after scaffolding.
+**Client build** -- The build for browsers, under the `browser`
+condition. It has `MdInput.render()`, and renders an `<md-input>` that is
+empty or has content.
 
-**Change Handler** -- A method named `handleChange_<attribute>`, called by
-`attributeChangedCallback` when that attribute changes. The dispatch is
-by convention, not registration: adding an attribute means listing it in
-`static observedAttributes` *and* adding the matching method. A missing
-handler is silently skipped, and the component still re-renders.
+**Hydrate build** -- The build for a browser where every `<md-input>` was
+rendered on a server, under the `hydrate` condition. It has no render
+code, and an empty `<md-input>` is an error.
+_Avoid_: light build, client build.
+
+## Testing
+
+**Bare twin** -- A `<markdown-area>` with no `<md-input>` around it, that
+has the same content and forwarded attributes as an `<md-input>` and goes
+through the same steps. The editor is correct when it agrees with its
+bare twin. See [ADR-019](adr/ADR-019-twin-parity.md) and
+[ADR-021](adr/ADR-021-test-seams.md).
+_Avoid_: reference element, control (a control is a form field).

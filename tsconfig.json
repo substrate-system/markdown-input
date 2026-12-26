@@ -5,11 +5,10 @@
     "target": "ES2022",
     "moduleResolution": "Bundler",
     "lib": ["ES2022", "DOM", "WebWorker", "dom.iterable"],
-    "types": ["vite/client"],
+    "types": ["vite/client", "node"],
     "allowJs": false,
     "skipLibCheck": true,
     "outDir": "dist",
-    "allowSyntheticDefaultImports": true,
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
     "strict": true,
@@ -17,6 +16,7 @@
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
     "isolatedModules": true,
+    "rewriteRelativeImportExtensions": true,
     "noImplicitAny": false,
     "declaration": true,
     "declarationDir": "dist",
@@ -24,8 +24,12 @@
   },
   "include": [
     "example",
+    "example-ssr",
     "src/**/*",
     "test",
     "lib.es5.d.ts"
+  ],
+  "exclude": [
+    "test/chaos"
   ]
 }

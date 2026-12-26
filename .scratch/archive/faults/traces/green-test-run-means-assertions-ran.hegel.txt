@@ -1,0 +1,33 @@
+property: green-test-run-means-assertions-ran
+test id: green-test-run-means-assertions-ran
+test file: test/chaos/tooling.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 16349086538419660602
+repro: CHAOS_REPRO='green-test-run-means-assertions-ran=AXicY2NgYGBkZOBiZAABMAXkMQGpaUAGVBwACxUAzg==' node --test test/chaos/tooling.test.ts
+
+--- hegel report ---
+WARNING: Shrinking has been running for more than 300 seconds and is making very slow progress, so it has been stopped. The smallest failing example found so far will be reported. Re-running the test will resume shrinking from there, and may take this long again before stopping.
+const steps_1 = [{ act: "fail", delay: 150 }];
+const timeout_1 = null;
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AXicY2NgYGBkZOBiZAABMAXkMQGpaUAGVBwACxUAzg==")
+
+--- error ---
+Error: npm test exited 0 with no plan, 0 ok, 0 not ok:
+npm notice run @substrate-system/markdown-input@0.0.0 test
+npm notice run esbuild ./test/index.ts --bundle | tapout
+# Running tests in chromium
+TAP version 13
+# test 0
+Tests auto-finished (no explicit completion detected)
+    at judgeGreen (file:///Users/nick/code/markdown-input/test/chaos/tooling/lib.ts:148:15)
+    at file:///Users/nick/code/markdown-input/test/chaos/tooling.test.ts:93:5
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)

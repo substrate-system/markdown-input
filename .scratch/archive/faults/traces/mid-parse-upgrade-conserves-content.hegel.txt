@@ -1,0 +1,34 @@
+property: mid-parse-upgrade-conserves-content
+test id: mid-parse-upgrade-conserves-content
+test file: test/chaos/load-timing.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 1911533112203231420
+repro: CHAOS_REPRO='mid-parse-upgrade-conserves-content=AXic42BgYGBkZOBiZAABFIoRCFFEeAEG4ABR' node --test test/chaos/load-timing.test.ts
+
+--- hegel report ---
+const children_1 = [{ sep: "", node: { tag: "i", pad: "", kids: [] } }];
+const form_1 = "import";
+const split_1 = 163;
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AXic42BgYGBkZOBiZAABFIoRCFFEeAEG4ABR")
+
+--- error ---
+Error: text destroyed by the upgrade (inside-child): [t0]
+served: <md-input><i> || [t0]</i></md-input>
+got:    <md-input><div>
+            <p>example</p>
+            <ul>
+                <li><i></i></li>
+            </ul>
+        </div></md-input>
+errors: []
+    at conserves (file:///Users/nick/code/markdown-input/test/chaos/load-timing.test.ts:233:15)
+    at async file:///Users/nick/code/markdown-input/test/chaos/load-timing.test.ts:255:14
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

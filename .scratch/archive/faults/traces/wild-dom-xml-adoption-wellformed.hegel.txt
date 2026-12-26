@@ -1,0 +1,30 @@
+property: wild-dom-xml-adoption
+test id: wild-dom-xml-adoption-wellformed
+test file: test/chaos/wild-dom.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 14111713605875504827
+repro: CHAOS_REPRO='wild-dom-xml-adoption-wellformed=AAUAAAABAQAKAQAAAAEBAAQAAAAAAQA=' node --test test/chaos/wild-dom.test.ts
+
+--- hegel report ---
+const kids_1 = ["svg"];
+const text_1 = "";
+const back_1 = false;
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AAUAAAABAQAKAQAAAAEBAAQAAAAAAQA=")
+
+--- error ---
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ '{"children":[{"children":[{"text":"\\n            "},{"children":[{"text":"example"}],"tag":"p","ns":"http://www.w3.org/1999/xhtml","attrs":[]},{"text":"\\n            "},{"children":[{"text":"\\n                "},{"children":[{"children":[],"tag":"svg","ns":"http://www.w3.org/1999/xhtml","attrs":[]}],"tag":"li","ns":"http://www.w3.org/1999/xhtml","attrs":[]},{"text":"\\n            "}],"tag":"ul","ns":"http://www.w3.org/1999/xhtml","attrs":[]},{"text":"\\n        "}],"tag":"div","ns":"http://www.w3.org/1999/xhtml","attrs":[]}],"tag":"md-input","ns":"http://www.w3.org/1999/xhtml","attrs":[]}'
+- '{"children":[{"children":[{"text":"\\n            "},{"children":[{"text":"example"}],"tag":"p","ns":"http://www.w3.org/1999/xhtml","attrs":[]},{"text":"\\n            "},{"children":[{"text":"\\n                "},{"children":[{"children":[],"tag":"svg","ns":"http://www.w3.org/2000/svg","attrs":[]}],"tag":"li","ns":"http://www.w3.org/1999/xhtml","attrs":[]},{"text":"\\n            "}],"tag":"ul","ns":"http://www.w3.org/1999/xhtml","attrs":[]},{"text":"\\n        "}],"tag":"div","ns":"http://www.w3.org/1999/xhtml","attrs":[]}],"tag":"md-input","ns":"http://www.w3.org/1999/xhtml","attrs":[]}'
+
+    at file:///Users/nick/code/markdown-input/test/chaos/wild-dom.test.ts:594:16
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

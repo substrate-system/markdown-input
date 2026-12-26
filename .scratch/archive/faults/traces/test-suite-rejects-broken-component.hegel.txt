@@ -1,0 +1,37 @@
+property: test-suite-rejects-broken-component
+test id: test-suite-rejects-broken-component
+test file: test/chaos/tooling.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 6828636549386982304
+repro: CHAOS_REPRO='test-suite-rejects-broken-component=AAEAAAAACgEAAAAA' node --test test/chaos/tooling.test.ts
+
+--- hegel report ---
+const mutant_1 = "never defined";
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AAEAAAAACgEAAAAA")
+
+--- error ---
+Error: npm test passed with "never defined":
+npm notice run esbuild ./test/index.ts --bundle | tapout
+# Running tests in chromium
+TAP version 13
+# example test
+ok 1 should find an element
+
+1..1
+# tests 1
+# pass  1
+
+# ok
+Tests auto-finished (no explicit completion detected)
+    at judgeMutant (file:///Users/nick/code/markdown-input/test/chaos/tooling.test.ts:347:15)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///Users/nick/code/markdown-input/test/chaos/tooling.test.ts:359:5
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

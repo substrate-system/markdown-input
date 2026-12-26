@@ -1,0 +1,35 @@
+property: wild-dom-wrapped-globals
+test id: wild-dom-wrapped-globals
+test file: test/chaos/wild-dom-fresh.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 8691765760241219968
+repro: CHAOS_REPRO='wild-dom-wrapped-globals=AAMAAAABAQAKAQAAAAEBAA==' node --test test/chaos/wild-dom-fresh.test.ts
+
+--- hegel report ---
+const wrapped_1 = ["HTMLElement"];
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AAMAAAABAQAKAQAAAAEBAA==")
+
+--- error ---
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
++   defined: false,
+-   defined: true,
+    errors: [],
++   rendered: false
+-   rendered: true
+  }
+
+    at file:///Users/nick/code/markdown-input/test/chaos/wild-dom-fresh.test.ts:175:16
+    at async scoped (file:///Users/nick/code/markdown-input/test/chaos/wild-dom-fresh.test.ts:49:9)
+    at async file:///Users/nick/code/markdown-input/test/chaos/wild-dom-fresh.test.ts:167:5
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

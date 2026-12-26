@@ -1,5 +1,7 @@
 # ADR-008: Run tests in a real browser
 
+**Status:** Superseded by [ADR-021](ADR-021-test-seams.md)
+
 **Date:** 2026-07-28
 
 ## Context

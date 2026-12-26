@@ -1,5 +1,7 @@
 # ADR-003: Render into light DOM
 
+**Status:** Superseded by [ADR-012](ADR-012-light-dom-refs.md) and [ADR-014](ADR-014-content-model.md)
+
 **Date:** 2026-07-28
 
 ## Context

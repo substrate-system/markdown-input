@@ -1,0 +1,31 @@
+property: definition-timing-confluence
+test id: definition-timing-confluence
+test file: test/chaos/load-timing.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 13524066636456903632
+repro: CHAOS_REPRO='definition-timing-confluence=AXicVYqxCQAADIN0zf8HlxY6JBkEMYAS2RW8l/twAAnXAFM=' node --test test/chaos/load-timing.test.ts
+
+--- hegel report ---
+const children_1 = [{ sep: "", node: { tag: "i", pad: "", kids: [] } }];
+const example_1 = null;
+const form_1 = "import";
+const define_1 = "split";
+const split_1 = 150;
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AXicVYqxCQAADIN0zf8HlxY6JBkEMYAS2RW8l/twAAnXAFM=")
+
+--- error ---
+Error: the DOM depends on when md-input was defined (before-tag)
+served:     || <md-input><i>[t0]</i></md-input>
+got:       {"children":[{"children":[{"children":[{"text":"example"}],"tag":"p","ns":"http://www.w3.org/1999/xhtml","attrs":[]},{"children":[],"tag":"ul","ns":"http://www.w3.org/1999/xhtml","attrs":[]}],"tag":"div","ns":"http://www.w3.org/1999/xhtml","attrs":[]},{"children":[{"text":"[t0]"}],"tag":"i","ns":"http://www.w3.org/1999/xhtml","attrs":[]}],"tag":"md-input","ns":"http://www.w3.org/1999/xhtml","attrs":[]}
+reference: {"children":[{"children":[{"children":[{"text":"example"}],"tag":"p","ns":"http://www.w3.org/1999/xhtml","attrs":[]},{"children":[{"children":[{"children":[{"text":"[t0]"}],"tag":"i","ns":"http://www.w3.org/1999/xhtml","attrs":[]}],"tag":"li","ns":"http://www.w3.org/1999/xhtml","attrs":[]}],"tag":"ul","ns":"http://www.w3.org/1999/xhtml","attrs":[]}],"tag":"div","ns":"http://www.w3.org/1999/xhtml","attrs":[]}],"tag":"md-input","ns":"http://www.w3.org/1999/xhtml","attrs":[]}
+    at sameAsReference (file:///Users/nick/code/markdown-input/test/chaos/load-timing.test.ts:98:15)
+    at async file:///Users/nick/code/markdown-input/test/chaos/load-timing.test.ts:129:14
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)

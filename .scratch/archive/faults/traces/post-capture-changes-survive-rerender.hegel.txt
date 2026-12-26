@@ -1,0 +1,42 @@
+property: post-capture-changes-survive-rerender
+test id: post-capture-changes-survive-rerender
+test file: test/chaos/rerender.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 14480398599917893096
+repro: CHAOS_REPRO='post-capture-changes-survive-rerender=AXicVYk5DgAgDMNsqRMb//8sAtRWTYYc3oCy5OqHzznsSswnCh0Q0QBp' node --test test/chaos/rerender.test.ts
+
+--- hegel report ---
+const children_1 = [{ kind: "element", tag: "span", note: null, kids: [] }];
+Step 1: addItem {
+  const text_1 = "";
+}
+Step 2: move {
+  const move_1 = "reappend";
+}
+Rule move failed:
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AXicVYk5DgAgDMNsqRMb//8sAtRWTYYc3oCy5OqHzznsSswnCh0Q0QBp")
+
+--- error ---
+AssertionError [ERR_ASSERTION]: content changed by reappend
++ actual - expected
+
+  '<div>\n' +
+    '            <p>example</p>\n' +
+    '            <ul>\n' +
+    '                <li><span data-wl="0"></span></li>\n' +
++   '            </ul>\n' +
+-   '            <li></li></ul>\n' +
+    '        </div>'
+
+    at moveAndCompare (file:///Users/nick/code/markdown-input/test/chaos/rerender.test.ts:228:12)
+    at async Module.runAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/stateful.js:457:13)
+    at async file:///Users/nick/code/markdown-input/test/chaos/rerender.test.ts:264:5
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

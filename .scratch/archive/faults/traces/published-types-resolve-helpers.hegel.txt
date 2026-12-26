@@ -1,0 +1,26 @@
+property: published-types-resolve
+test id: published-types-resolve-helpers
+test file: test/chaos/package-types.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 16322342914314195818
+repro: CHAOS_REPRO='published-types-resolve-helpers=AAIAAAAACgEAAAABAAoBAAAAAA==' node --test test/chaos/package-types.test.ts
+
+--- hegel report ---
+const helper_1 = "qsa";
+const selector_1 = "li";
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AAIAAAAACgEAAAABAAoBAAAAAA==")
+
+--- error ---
+Error: qsa('li') returns a NodeList, but
+as NodeList: TS2322 main.mts: Type 'HTMLLIElement | null' is not assignable to type 'NodeListOf<Element>'.   Type 'null' is not assignable to type 'NodeListOf<Element>'.
+as Element|null: compiles
+    at file:///Users/nick/code/markdown-input/test/chaos/package-types.test.ts:258:15
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

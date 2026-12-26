@@ -1,0 +1,26 @@
+property: wild-dom-example-characters-survive
+test id: wild-dom-example-characters-survive
+test file: test/chaos/wild-dom.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 16320308297790783846
+repro: CHAOS_REPRO='wild-dom-example-characters-survive=AAQAAAABAQAKAQAAAAAACgEAAAAAAQA=' node --test test/chaos/wild-dom.test.ts
+
+--- hegel report ---
+const value_1 = "\u0000";
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AAQAAAABAQAKAQAAAAAACgEAAAAAAQA=")
+
+--- error ---
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+'' !== '\x00'
+
+    at file:///Users/nick/code/markdown-input/test/chaos/wild-dom.test.ts:137:12
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

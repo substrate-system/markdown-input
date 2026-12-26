@@ -1,5 +1,7 @@
 # ADR-006: Mitigate FOUCE in two layers
 
+**Status:** Superseded by [ADR-018](ADR-018-keep-undefined-host-visible.md)
+
 **Date:** 2026-07-28
 
 ## Context

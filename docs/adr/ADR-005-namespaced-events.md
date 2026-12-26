@@ -1,5 +1,7 @@
 # ADR-005: Emit namespaced custom events
 
+**Status:** Superseded by [ADR-017](ADR-017-no-custom-events.md)
+
 **Date:** 2026-07-28
 
 ## Context

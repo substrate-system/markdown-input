@@ -1,0 +1,38 @@
+property: exported-class-matches-registry
+test id: exported-class-matches-registry
+test file: test/chaos/host-env-registry.test.ts
+browser: chromium
+node: v26.11.1
+hegel engine: 0.53.9
+seed: 16571978291520727575
+repro: CHAOS_REPRO='exported-class-matches-registry=AAQAAAAACgEAAAAEAQEACgEAAAAAAQA=' node --test test/chaos/host-env-registry.test.ts
+
+--- hegel report ---
+const foreign_1 = "es5-class";
+const copies_1 = ["v1"];
+
+To reproduce this failure, replay it with the Hegel builder:
+    .reproduceFailure("AAQAAAAACgEAAAAEAQEACgEAAAAAAQA=")
+
+--- error ---
+AssertionError [ERR_ASSERTION]: import 1
++ actual - expected
+
+  {
+    domChanged: false,
+    exportIsRegistered: false,
++   outcome: 'rejected with NotSupportedError',
+-   outcome: 'fulfilled',
+    records: 0,
+    registryChanged: false
+  }
+
+    at file:///Users/nick/code/markdown-input/test/chaos/host-env-registry.test.ts:125:16
+    at Array.forEach (<anonymous>)
+    at judge (file:///Users/nick/code/markdown-input/test/chaos/host-env-registry.test.ts:121:9)
+    at file:///Users/nick/code/markdown-input/test/chaos/host-env-registry.test.ts:162:5
+    at async runTestCaseAsync (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:392:9)
+    at async Hegel.run (file:///Users/nick/code/markdown-input/node_modules/@hegeldev/hegel/dist/runnerCore.js:839:32)
+    at async TestContext.<anonymous> (file:///Users/nick/code/markdown-input/test/chaos/harness/property.ts:131:13)
+    at async Test.run (node:internal/test_runner/test:1409:7)
+    at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
