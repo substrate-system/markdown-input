@@ -1,0 +1,29 @@
+body {
+    width: 40rem;
+    max-width: 90vw;
+    margin: 0 auto;
+}
+
+md-input {
+    display: block;
+    width: 100%;
+
+    & markdown-area {
+        padding: 0.5rem;
+        border: 1px solid currentcolor;
+        outline: 1px solid transparent;
+        transition: all 0.2s;
+        min-height: 10rem;
+
+        &:focus-visible {
+            outline-color: initial;
+        }
+
+        /* Forced colors paint a transparent outline, so take it away. */
+        @media (forced-colors: active) {
+            &:not(:focus-visible) {
+                outline-style: none;
+            }
+        }
+    }
+}

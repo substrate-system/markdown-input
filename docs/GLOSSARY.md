@@ -14,14 +14,28 @@ form field and the textbox: it owns the value, validation, the selection
 and undo. See [ADR-013](adr/ADR-013-plain-wrapper.md).
 _Avoid_: textarea, input, inner element.
 
-**Toolbar** -- The element with `role="toolbar"` that an `<md-input>`
-renders before its editor. It holds nine buttons, one for each of nine
-format commands. See [ADR-015](adr/ADR-015-toolbar-markup.md).
+**Toolbar** -- An `<md-toolbar>` element. It has `role="toolbar"` and
+holds command buttons. An `<md-input>` renders one before its editor, and
+a page can use one alone, with a target.
 _Avoid_: menu, button bar.
 
-**Format command** -- A named edit that the editor's `format()` applies
-to the selection, such as `bold` or `task-list`. A toolbar button names
-its command in `data-command`.
+**Command button** -- A `<button>` in a toolbar that names a format
+command in `data-command`. A page can write its own between the tags of
+`<md-toolbar>`.
+_Avoid_: tool, action button.
+
+**Built-in button** -- One of the nine command buttons that the package
+provides. A toolbar with nothing between its tags shows all nine.
+_Avoid_: default button (a default value is the editor's starting text).
+
+**Target** -- The element that a toolbar's `for` attribute names, by its
+id. The toolbar formats it. A toolbar inside an `<md-input>` needs no
+target, because it formats the editor.
+_Avoid_: editor (an editor is inside an `<md-input>`).
+
+**Format command** -- A named edit that `format()` applies to the
+selection, such as `bold` or `task-list`. A command button names its
+command in `data-command`.
 _Avoid_: action, shortcut (a shortcut is a key that runs a command).
 
 **Forwarded attribute** -- One of the thirteen attributes that an

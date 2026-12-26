@@ -4,9 +4,7 @@
  */
 import { define } from 'microtags/generic'
 import type { MicrotagElementClass, RenderProps } from 'microtags/generic'
-import type {
-    MarkdownAreaElement
-} from '@substrate-system/markdown-area/generic'
+import type { MarkdownAreaElement } from '@substrate-system/markdown-area/generic'
 // defines the editor, and registers no signal engine
 import '@substrate-system/markdown-area/generic'
 import { adoptParsedNodes } from './adopt.js'

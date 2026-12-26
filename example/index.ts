@@ -1,4 +1,5 @@
 import '../src/index.css'
+import './style.css'
 import '../src/index.js'
 
 /**

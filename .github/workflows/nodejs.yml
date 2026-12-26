@@ -28,4 +28,6 @@ jobs:
         CI: true
     - name: Run tap tests
       run: |
-        xvfb-run --server-args="-screen 0 1920x1080x24" npm test
+        npm run test:browser
+        npm run test:generic
+        npm run test:hydrate

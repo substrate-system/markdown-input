@@ -1,5 +1,5 @@
 /**
- * The element with its render function, for the builds that render.
+ * For the builds that render.
  */
 import 'microtags/render-support'
 import type {

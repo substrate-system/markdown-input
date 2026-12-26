@@ -131,7 +131,7 @@
   },
   "dependencies": {
     "@preact/signals-core": "^1.15.0",
-    "@substrate-system/markdown-area": "^0.0.7",
+    "@substrate-system/markdown-area": "^0.0.8",
     "microtags": "^0.1.15"
   },
   "devDependencies": {
@@ -155,7 +155,7 @@
     "lightningcss": "^1.30.2",
     "lightningcss-cli": "^1.30.2",
     "markdown-toc": "^1.2.0",
-    "playwright": "1.65.1",
+    "playwright": "1.66.1",
     "skills": "^1.12.2",
     "stylelint": "^17.0.0",
     "stylelint-config-standard": "^40.0.0",
