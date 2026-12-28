@@ -1,5 +1,7 @@
 # ADR-012: Render a toolbar and an editor into light DOM
 
+**Status:** Superseded by [ADR-024](ADR-024-light-dom-refs.md)
+
 **Date:** 2026-12-24
 
 Supersedes [ADR-003](ADR-003-light-dom.md), together with

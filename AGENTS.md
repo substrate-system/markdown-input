@@ -42,7 +42,8 @@ Single-context layout. See `docs/agents/domain.md`.
   browsers and takes minutes. For one area, run
   `node --test test/chaos/<name>.test.ts`.
 - In a chaos page `window.__chaos.rendered(el)` is true when the host
-  has one toolbar and one editor as children.
+  has one `<md-toolbar>` and one editor as children. Select the toolbar
+  by its tag, not by `role="toolbar"`, which any element can have.
 - In `test/chaos/rerender/lab.ts`, give the host and its bare twin a
   `lab.lane()` each and run the same steps on both, then compare
   `lab.read()` of the two. `lab.blank()` marks a whitespace-only host,
@@ -151,7 +152,7 @@ Single-context layout. See `docs/agents/domain.md`.
   at the same time with `--test-name-pattern`: each process has its own
   copy. The anchor test needs both `green-test-run-means-assertions-ran`
   and its `-prompt` test in the same process.
-- `npm run test:chaos` takes 30 to 50 minutes for one engine, and
+- `npm run test:chaos` takes 20 to 50 minutes for one engine, and
   `tooling.test.ts` decides that. On a loaded machine one of its runs of
   `npm test` takes a minute, not 15 seconds.
 - A property whose case is a whole `npm test` sets `timeoutMs` with
@@ -176,10 +177,12 @@ Single-context layout. See `docs/agents/domain.md`.
   `@antithesishq/bombadil` is not installed. A ticket adds a dev
   dependency in its own worktree, so run `npm install` in the main
   checkout after a merge.
-- On WebKit the suite skips the Bombadil runs, the forced collection
-  test, `moveBefore` and the back/forward cache anchor, each with a
-  reason. On Chromium it skips one test, the `tapout` run with no
-  assertion, which is filed upstream.
+- On both engines the suite skips the `tapout` run with no assertion,
+  which is filed upstream. On Chromium that is the only skip. On WebKit
+  it also skips the Bombadil runs, the forced collection test,
+  `moveBefore` and the back/forward cache anchor, each with a reason.
+  WebKit reports two tests fewer, because one skipped test stands for
+  the three forced collection tests.
 - `Project.runSuite()` in `test/chaos/tooling/lib.ts` puts a suite in the
   last step of `npm test`, because only that step gets the arguments. When
   you add, rename or reorder a step of `npm test`, update `LAST_STEP`,
@@ -200,12 +203,14 @@ Single-context layout. See `docs/agents/domain.md`.
   leaves out just the upstream cases keeps running.
 - The package suites (`test/chaos/package*.test.ts`) read the exports map
   of the packed copy, so a new subpath is checked without a change there.
-  A new condition or entry goes in the literal lists of
-  `package.test.ts` (`MINIFIED`, `ENTRIES` and the `-conditions` test)
-  and in `package-types.test.ts`.
+  A new condition goes in the `-conditions` test of `package.test.ts`. A
+  new entry goes in `MINIFIED` and `ENTRIES` there, with the element
+  classes it exports, and in `ENTRIES` of `package-types.test.ts`.
 - A new build step goes in the list of failing steps in the `-partial`
   test of `package.test.ts`. Tools in `.bin` are counted per call, so a
-  new `esbuild` or `tsc` call moves the numbers after it.
+  new `esbuild`, `tsc` or `lightningcss` call moves the numbers after
+  it. A call number that is too high makes the test fail, but a missing
+  one does not. A step that runs no tool is broken with `npmScript`.
 - Use `check()` and `inParallel()` from `test/chaos/package/lib.ts` for a
   small fixed set of cases, and `property()` when inputs are drawn.
 - `copyRepo()` copies what `git ls-files` lists, `test/chaos` included,
@@ -258,22 +263,45 @@ Single-context layout. See `docs/agents/domain.md`.
   --bundle --format=cjs --platform=node | node -`.
 - Add a build step to `build:steps`. `build` runs it and removes `dist`
   when a step fails.
+- The exports map has a block for each entry, before `./*`. The pattern
+  would otherwise resolve `./toolbar` to the client build for everyone.
 - A new client or hydrate entry goes in `esmOnly` in
   `scripts/build-cjs.mjs` and in the `build-esm:min` script. A server
   entry goes in neither. In `build-esm:min` a hydrate entry goes in the
   `esbuild` call that has `--conditions=hydrate`, or it bundles the
   client build of `markdown-area`.
+- A new toolbar entry is three files, `src/toolbar-<name>.ts` with a
+  `-server` and a `-hydrate` one. They only re-export
+  `toolbar-define-full.ts`, or `toolbar-define-hydrate.ts` for hydrate,
+  after `./engine.js` unless the entry is generic. It also needs a block
+  in the exports map, the two build lists above, a row in `ENTRIES`, and
+  a row in ADR-020 and in the README.
 - Each package entry is one row of `ENTRIES` in `test/dist.ts`, which
-  names its three builds. The checks of conditions, types, CommonJS and
-  minified files run for every row.
+  names its three builds and the element classes it exports. The checks
+  of conditions, types, CommonJS and minified files run for every row and
+  class. A new class also goes in `ELEMENTS` there.
+- `src/define-full.ts` and `src/define-hydrate.ts` re-export all of the
+  matching `src/toolbar-define-*.ts`, so an export added there is also one
+  of the main entries. They import it for its side effect too, first,
+  because the lint rule `import/first` forbids an `export` above imports.
+- `FormatCommand` of `markdown-area` includes `underline`, which has no
+  built-in button. TypeScript accepts `buttonHtml('underline')`, and it
+  throws at run time.
 - The generic modules load and render in Node with no engine registered.
-  A build under `src/generic*.ts` must never import `./engine.js`.
+  A build under `src/generic*.ts` or `src/toolbar-generic*.ts` must never
+  import `./engine.js`.
 - `test/hydrate.ts` tests the hydrate build in `dist/`, not `src/`.
   `test/build-hydrate.mjs` renders its page with the server build. Keep
   `_server-page.js` imported before the package, so that the parser's
   nodes are recorded before the host upgrades.
 - `test/_package.d.ts` declares the package for that suite. Add an
   export there when the suite uses a new one.
+- Each piece of server markup on that page is a constant: `define` in
+  `test/build-hydrate.mjs` fills it in, and `test/_server-page.ts`
+  declares it. Change both.
+- To check that a test in `test/hydrate.ts` can fail, change a file in
+  `dist/` and run it without a build: `node test/build-hydrate.mjs | npx
+  tapout --html test/hydrate.html -t 60000`.
 - tapout fails a run on any uncaught error, and Chromium calls window
   listeners in the order they were added, capture or not. To expect an
   error, stop it in an inline script of a page given with `--html`, as
@@ -287,11 +315,15 @@ Single-context layout. See `docs/agents/domain.md`.
   file under `node16` cannot import `./css` (TS1479).
 - `src/index.css` imports the editor's stylesheet by a relative path into
   `node_modules`, because the `lightningcss` command panics on a package
-  name. Both `build-css` scripts need `--bundle`, or the path ships in
-  `dist`.
-- `npm test` does not run stylelint. After a change to `src/index.css`,
-  run `npx stylelint src/*.css`. It wants `currentcolor` in lower case
-  and `@import url("...")`.
+  name. It imports `src/toolbar.css` too. Every `build-css` script needs
+  `--bundle`, or the paths ship in `dist`.
+- The toolbar's rules go in `src/toolbar.css`, which also ships alone as
+  `./toolbar/css`, so it must not import the editor's stylesheet. A new
+  stylesheet needs a plain and a minified build step in `build:steps`,
+  and exports placed before `./min/*` and `./*`.
+- `npm test` does not run stylelint. After a change to a stylesheet in
+  `src/`, run `npx stylelint src/*.css`. It wants `currentcolor` in lower
+  case and `@import url("...")`.
 - To start the demo without opening a browser, run `npx vite --open false
   --port <port> --strictPort`.
 
@@ -299,6 +331,13 @@ Single-context layout. See `docs/agents/domain.md`.
   `npm run start:ssr` does both, on port 8889 or `PORT`. Node runs its
   TypeScript as it is, so its files import each other as `./name.ts`.
   `rewriteRelativeImportExtensions` in `tsconfig.json` allows that.
+- The chaos suite loads both demos. `host-env-demo.test.ts` counts the
+  `<md-input>` hosts in `example/`, and `host-env-demo-ssr.test.ts` takes
+  the first `<md-input>` and the first `<markdown-area>` of the page in
+  `example-ssr/`. Put a bare editor after the `<md-input>` there.
+- Importing the package also defines `<markdown-area>` and
+  `<md-toolbar>`, so a page with a bare editor needs no other import. To
+  render one on a server, import `MarkdownArea` from `markdown-area`.
 - A new top-level TypeScript directory goes in `include` in
   `tsconfig.json` and in `exclude` in `tsconfig.build.json`, or the
   build fails on `rootDir`.
@@ -308,12 +347,25 @@ Single-context layout. See `docs/agents/domain.md`.
 - `src/engine.ts` must be the first import of an entry. The editor and
   the element both call `define()` when they load, and that needs a
   registered signal engine.
-- Rendered markup holds no block element, so the toolbar is a `<span>`.
-  A `<div>` in HTML text closes a `<p>` around the host and splits it.
-- `ctx.refs` can go stale while the document loads: `src/adopt.ts`
-  replaces the rendered toolbar and editor with the ones from server
-  markup. Do work on the parts in `setupParts()` in `src/element.ts`,
-  which runs again for the served ones, and not in `setup()`.
+- Rendered markup holds no block element. A `<div>` in HTML text closes a
+  `<p>` around the host and splits it. `<md-toolbar>` does not.
+- `ctx.refs.editor` can go stale while the document loads: `src/adopt.ts`
+  replaces the rendered editor with the one from server markup, and
+  passes it to the callback in `setup()` in `src/element.ts`. Set up a
+  new editor there too. A listener on the host looks up the parts for
+  each event instead.
+- The parser connects an element before it adds the children. An
+  `<md-toolbar>` that is parsed after its definition is empty then, so it
+  renders nine buttons, and the parser adds the served ones after them.
+  `src/adopt.ts` drops such a toolbar inside an `<md-input>` and keeps
+  the rendered one. The `stream()` test in
+  `test/browser/server-markup.ts` adds nodes in the parser's order.
+- `<md-input>` gives its toolbar `disabled` and `for` as attributes, by
+  `toolbarAttrs()` in `src/forward.ts`, which render and setup share.
+- microtags writes an empty attribute of a host tag without a value, as
+  in `<md-toolbar disabled>`. Markup from `render()` with a boolean prop
+  is therefore not well-formed XML. In the browser it always goes through
+  the HTML parser.
 - A bundle can hold one signal engine. A suite on another engine is a
   bundle of its own and imports only types from `src/index.js`, as
   `test/browser/_helpers.ts` does. `test/generic.ts` imports
@@ -385,8 +437,45 @@ Single-context layout. See `docs/agents/domain.md`.
   `<template>` and look at the host before you append it. Elements in a
   template do not upgrade, but `mount()` upgrades them at once.
 - To test one area, bundle its module alone: `npx esbuild
-  test/browser/<name>.ts --bundle | npx tapout -t 60000`. The module has
-  to import a value from `src/index.js`, or nothing defines the element.
+  test/browser/<name>.ts --bundle | npx tapout --html test/index.html
+  -t 60000`. The module has to import a value from `src/index.js`, or
+  nothing defines the element. `test/browser/md-toolbar.ts` imports
+  `src/engine.js` first instead, and then the toolbar's own module.
+- `test/index.html` is the page of `test:browser`. It records every
+  uncaught error in `window.pageErrors`, and hides only the error of the
+  command `no-such-command` from tapout. To expect another error, extend
+  the pattern there.
+- An error thrown in an event listener goes to the window, and the code
+  that dispatched the event goes on. A listener that takes over an event
+  calls `preventDefault()` before anything that can throw. To test it,
+  count the new entries of `window.pageErrors`.
+- A listener for an event that is not in `HTMLElementEventMap` gets `ev`
+  as `any`, with no compiler error. Name the event's type in a test, as
+  `HTMLElementEventMap['md-toolbar:format']`, to check the declaration.
+- `<md-toolbar>` declares no ref on purpose. With an `r.one` ref,
+  microtags renders over the content that a page wrote in it.
+- A script can dispatch a click on the icon inside a disabled `<button>`,
+  and it bubbles to the toolbar. `button.click()` on the disabled button
+  does nothing, so it does not test the handler's own `disabled` check.
+- A new `<md-toolbar>` prop goes in `ToolbarProps` and in `withProps()` in
+  `src/toolbar-element.ts`. When setup writes it on the buttons, the
+  render function in `src/toolbar-define-full.ts` has to write it too.
+- The toolbar modules (`src/toolbar-*.ts`) import only types from
+  `markdown-area`, and never `src/engine.js`. A test that needs a target
+  imports `@substrate-system/markdown-area/generic` itself.
+- Read a button's tab stop with `getAttribute('tabindex')`. The
+  `tabIndex` property is 0 on a button that has no attribute.
+- Test whether a button can be used with `matches(':disabled')`. Its
+  `disabled` property misses a `<fieldset disabled>` around it.
+- `key()` and `isCurrent()` in `test/browser/_helpers.ts` send a key to
+  the focused element and check the roving `tabindex`.
+- To see which attributes `setup` writes, observe a mounted container,
+  append the markup, and read `observer.takeRecords()` at once.
+- A built-in button's markup is written in one place, `commandHtml()` in
+  `src/toolbar-buttons.ts`. `buttonHtml()` adds no `tabindex`, and
+  `builtInButtonsHtml()` does. `children` of `MdToolbar.render()` is
+  markup and is written as it is, while `children` of `MdInput.render()`
+  is text.
 - In a render function `children` is either microtags' placeholder
   template, which stands for the page's own nodes and has to be written
   unescaped, or default value text, which `MarkdownArea.render()`
@@ -413,7 +502,7 @@ Single-context layout. See `docs/agents/domain.md`.
 - Type into an editor with `document.execCommand('insertText')` after
   `select()`. Assigning `value` is not a user edit.
 - A default value can be authored in rendered markup: put
-  `toolbarHtml()` and a `<markdown-area>` with the text between the
+  `MdToolbar.render({})` and a `<markdown-area>` with the text between the
   host's tags. Leave the forwarded attributes off that editor, so that
   a test fails when the host does not forward them.
 
@@ -424,8 +513,9 @@ Single-context layout. See `docs/agents/domain.md`.
   leave the rest of it as it is, and update both rows in
   `docs/adr/INDEX.md`.
 - The forwarded attributes are listed in ADR-016 and in the README, and
-  the toolbar's commands in ADR-015 and in the README. Change those with
-  `FORWARDED` and `COMMANDS`. The condition order in `package.json` is
+  the toolbar's commands in ADR-023 and in the README. Change those with
+  `FORWARDED` in `src/forward.ts` and `COMMANDS` in
+  `src/toolbar-buttons.ts`. The condition order in `package.json` is
   also in ADR-020, and the test scripts in ADR-021.
 - The page guard in the README is the one in `example/index.html`.
   Change both.

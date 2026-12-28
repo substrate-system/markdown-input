@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>The browser suite</title>
+    <script>
+        // tapout fails a run on any error its window listener sees, and
+        // window listeners run in the order they were added. This one is
+        // added first. It records every error, and keeps only the error
+        // of a command that no editor knows from tapout.
+        window.pageErrors = []
+        window.addEventListener('error', ev => {
+            window.pageErrors.push(ev.error)
+            if (!/no-such-command/.test(ev.message)) return
+            ev.preventDefault()
+            ev.stopImmediatePropagation()
+        })
+    </script>
+</head>
+<body></body>
+</html>

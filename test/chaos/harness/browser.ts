@@ -114,7 +114,7 @@ export const IN_PAGE = `(() => {
     }
     chaos.rendered = el => {
         const count = selector => el.querySelectorAll(selector).length
-        return count(':scope > [role="toolbar"]') === 1 &&
+        return count(':scope > md-toolbar') === 1 &&
             count(':scope > markdown-area') === 1
     }
     window.__chaos = chaos

@@ -2,6 +2,8 @@
  * For the builds that render.
  */
 import 'microtags/render-support'
+// The toolbar is defined before the element that renders it.
+import './toolbar-define-full.js'
 import type {
     StaticRenderFn,
     StaticRenderPartsFn
@@ -11,6 +13,7 @@ import type { Props, PropValues } from './forward.js'
 import { keepSelection } from './keep-selection.js'
 import { renderMdInput } from './render.js'
 
+export * from './toolbar-define-full.js'
 export type { MdInputElement } from './element.js'
 
 type RenderOptions = Parameters<StaticRenderFn<Props>>[1]

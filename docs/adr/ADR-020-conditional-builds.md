@@ -34,9 +34,26 @@ of `microtags`.
 `./generic` has the same three builds and registers no signal engine
 ([ADR-010](ADR-010-microtags-builder.md)).
 
+The toolbar has two entries of its own
+([ADR-023](ADR-023-md-toolbar-element.md)), with the same three builds:
+
+| Build | `./toolbar` | `./toolbar/generic` | `MdToolbar.render` | Format |
+| --- | --- | --- | --- | --- |
+| Server | `toolbar-server` | `toolbar-generic-server` | yes | ESM, CommonJS |
+| Client | `toolbar` | `toolbar-generic` | yes | ESM |
+| Hydrate | `toolbar-hydrate` | `toolbar-generic-hydrate` | no | ESM |
+
+Their server and client builds also export `COMMANDS` and `buttonHtml`.
+The hydrate builds export neither. An empty `<md-toolbar>` is no error
+there, and stays empty. None of these modules loads the editor.
+
+`.` and `./generic` export what their own build of the toolbar entry
+exports, so a page that imports one of them needs no toolbar entry.
+
 ### Conditions
 
-`.` and `./generic` resolve through these conditions, in this order:
+`.`, `./generic`, `./toolbar` and `./toolbar/generic` resolve through
+these conditions, in this order:
 
 1. `workerd` -> server
 2. `hydrate` -> hydrate
@@ -59,8 +76,11 @@ bundler or a `<script type="module">`, and both take ESM.
 ### Other paths
 
 - `./css` and `./min/css` are the stylesheet, which includes the
-  editor's. Both have a `types` condition, so that an import for the
-  side effect type-checks.
+  toolbar's and the editor's.
+- `./toolbar/css` and `./min/toolbar/css` are the toolbar's stylesheet
+  alone.
+- All four have a `types` condition, so that an import for the side
+  effect type-checks.
 - `./min/*` holds the minified client and hydrate builds, bundled, as
   ESM only.
 - `./package.json` is exported.
@@ -91,7 +111,7 @@ The release order is that of ADR-007. `npm version` runs it:
 One import works everywhere. A page that only hydrates sets one bundler
 condition and changes no import.
 
-Six builds and their types are many paths that can break without an
+Twelve builds and their types are many paths that can break without an
 error at build time. `test/dist.ts` resolves and loads each of them in a
 fresh process ([ADR-021](ADR-021-test-seams.md)).
 

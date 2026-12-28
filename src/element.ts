@@ -4,12 +4,23 @@
  */
 import { define } from 'microtags/generic'
 import type { MicrotagElementClass, RenderProps } from 'microtags/generic'
-import type { MarkdownAreaElement } from '@substrate-system/markdown-area/generic'
+import type {
+    FormatCommand,
+    MarkdownAreaElement
+} from '@substrate-system/markdown-area/generic'
 // defines the editor, and registers no signal engine
 import '@substrate-system/markdown-area/generic'
 import { adoptParsedNodes } from './adopt.js'
-import { forwardAttributes, reflectProps, type Props } from './forward.js'
-import { syncToolbar, wireToolbar } from './toolbar.js'
+import {
+    forwardAttributes,
+    reflectProps,
+    syncToolbar,
+    type Props
+} from './forward.js'
+import type {
+    MdToolbarElement,
+    MdToolbarFormatEvent
+} from './toolbar-element.js'
 
 /**
  * What `r.one()` returns. microtags does not export its own type for
@@ -22,9 +33,14 @@ interface OneRef<T extends HTMLElement> {
 }
 
 export type Refs = {
-    toolbar:OneRef<HTMLElement>;
+    toolbar:OneRef<MdToolbarElement>;
     editor:OneRef<MarkdownAreaElement>;
 }
+
+// Match children of the host only, so that content inside the editor is
+// never taken for a part.
+const TOOLBAR = ':scope > md-toolbar'
+const EDITOR = ':scope > markdown-area'
 
 const asWritten = (raw:string|null) => raw
 
@@ -47,26 +63,10 @@ const base:ReturnType<typeof tag.withProps<Props>> = tag
     }))
 
 export const builder:ReturnType<typeof base.withRefs<Refs>> = base
-    // Match children of the host only, so that content inside the
-    // editor is never taken for a ref.
     .withRefs(r => ({
-        toolbar: r.one(':scope > [role="toolbar"]'),
-        editor: r.one<MarkdownAreaElement>(':scope > markdown-area')
+        toolbar: r.one<MdToolbarElement>(TOOLBAR),
+        editor: r.one<MarkdownAreaElement>(EDITOR)
     }))
-
-export type Context = Parameters<Parameters<typeof builder.setup>[0]>[0]
-
-export function setup (ctx:Context):void {
-    reflectProps(ctx)
-    setupParts(ctx)
-    adoptParsedNodes(ctx, ctx.refs, refs => setupParts({ ...ctx, refs }))
-}
-
-function setupParts (ctx:Context):void {
-    forwardAttributes(ctx, ctx.refs.editor)
-    syncToolbar(ctx)
-    wireToolbar(ctx)
-}
 
 /**
  * The host, with a property for each forwarded attribute. `spellcheck`
@@ -75,6 +75,44 @@ function setupParts (ctx:Context):void {
  */
 export type MdInputElement =
     HTMLElement & Omit<RenderProps<Props>, 'spellcheck'>
+
+type BuilderContext = Parameters<Parameters<typeof builder.setup>[0]>[0]
+
+/**
+ * The setup context. microtags types `host` with a property for every
+ * prop, and `spellcheck` does not fit the DOM's, which leaves `never`.
+ */
+export type Context = Omit<BuilderContext, 'host'> & {
+    host:MdInputElement;
+}
+
+export function setup (ctx:Context):void {
+    reflectProps(ctx)
+    formatOnEvent(ctx)
+    syncToolbar(ctx, ctx.refs.toolbar)
+    forwardAttributes(ctx, ctx.refs.editor)
+    adoptParsedNodes(ctx, editor => forwardAttributes(ctx, editor))
+}
+
+/**
+ * Format the editor when the host's own toolbar asks for it. The host
+ * listens on itself, so that a page's listener on the toolbar runs first
+ * and can cancel. The parts are looked up for each event, because the
+ * refs can go stale while the document loads.
+ */
+function formatOnEvent ({ host, on }:Context):void {
+    on(host, 'md-toolbar:format', ev => {
+        if (ev.defaultPrevented) return
+        if (ev.target !== host.querySelector(TOOLBAR)) return
+
+        // The host formats, so the toolbar must not. This comes first,
+        // because `format()` throws on a command that it does not know.
+        ev.preventDefault()
+        const { command } = (ev as MdToolbarFormatEvent).detail
+        host.querySelector<MarkdownAreaElement>(EDITOR)
+            ?.format(command as FormatCommand)
+    })
+}
 
 /**
  * The element class without its render statics. That is all the hydrate

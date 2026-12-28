@@ -31,6 +31,12 @@ can be rendered on a server.
   * [With server markup](#with-server-markup)
   * [Read the value](#read-the-value)
 - [Toolbar](#toolbar)
+  * [A standalone toolbar](#a-standalone-toolbar)
+  * [Choose the buttons](#choose-the-buttons)
+  * [The `md-toolbar:format` event](#the-md-toolbarformat-event)
+  * [Disable a toolbar](#disable-a-toolbar)
+  * [Render a toolbar on a server](#render-a-toolbar-on-a-server)
+  * [Import only the toolbar](#import-only-the-toolbar)
 - [Attributes](#attributes)
 - [Forms](#forms)
 - [Unsupported content](#unsupported-content)
@@ -53,8 +59,9 @@ npm i -S @substrate-system/md-input
 ```
 
 Import the module once. It defines the `md-input` tag for the whole
-page. Import the stylesheet too. It has the rules for the toolbar and for
-the live preview.
+page, and the `md-toolbar` and `markdown-area` tags that it is made of.
+Import the stylesheet too. It has the rules for the toolbar and for the
+live preview.
 
 ```js
 import '@substrate-system/md-input'
@@ -174,7 +181,12 @@ shortcuts.
 
 ## Toolbar
 
-The toolbar has nine buttons. Each one has its format command in a
+The toolbar is an element of its own, `<md-toolbar>`. `<md-input>` renders
+one above its editor. You can also
+[use one alone](#a-standalone-toolbar), to put it somewhere else on the
+page or to choose its buttons.
+
+It has nine built-in buttons. Each one has its format command in a
 `data-command` attribute:
 
 | `data-command` | Button |
@@ -193,8 +205,8 @@ A click calls `format()` on the editor with that command. It is one undo
 step and fires one `input` event, and focus goes back to the editor.
 
 The toolbar is one tab stop. Left and Right move between the buttons,
-Home and End go to the first and the last one. The buttons are disabled
-while the element is `disabled` or `readonly`.
+Home and End go to the first and the last one. Disabled buttons are
+skipped.
 
 The buttons are ordinary elements of the page. Use `data-command` to
 find one, for example to translate its name:
@@ -204,6 +216,172 @@ const bold = document.querySelector('md-input [data-command="bold"]')
 bold.setAttribute('aria-label', 'Fett')
 bold.title = 'Fett'
 ```
+
+### A standalone toolbar
+
+Importing `@substrate-system/md-input` defines `<md-toolbar>` and
+`<markdown-area>` too. Write a toolbar anywhere on the page, and name the
+element that it formats in `for`:
+
+```html
+<md-toolbar for="notes" aria-label="Format the notes"></md-toolbar>
+
+<markdown-area id="notes" name="notes" aria-label="Notes"></markdown-area>
+```
+
+`for` is the `id` of the target. The toolbar looks it up at each click, in
+its own document or shadow root, so the target can be added later. It can
+be any element with a `format(command)` method. The toolbar also gets a
+matching `aria-controls`.
+
+To format the editor of an `<md-input>`, name its `input-id`.
+
+An `<md-toolbar>` gets `role="toolbar"` by itself, and
+`aria-label="Formatting"` when you give it no name.
+
+### Choose the buttons
+
+An empty `<md-toolbar>` shows all nine buttons. To show others, write them
+between the tags:
+
+```html
+<md-toolbar for="comment" aria-label="Format the comment">
+    <button type="button" data-command="bold">Bold</button>
+    <button type="button" data-command="underline">Underline</button>
+    <button type="button" id="clear">Clear</button>
+</md-toolbar>
+
+<markdown-area id="comment" name="comment" aria-label="Comment">
+</markdown-area>
+```
+
+A `<button>` with `data-command` formats the target. The command can be
+any that the editor's `format()` takes. `underline` is one that has no
+built-in button. An unknown command throws a `TypeError` when the button
+is clicked.
+
+A `<button>` without `data-command` is yours to handle. It takes part in
+the arrow keys and gets the same style.
+
+`buttonHtml()` returns the markup of one built-in button, with its icon
+and its name:
+
+```js
+import { buttonHtml } from '@substrate-system/md-input'
+
+const toolbar = document.createElement('md-toolbar')
+toolbar.setAttribute('for', 'comment')
+toolbar.innerHTML = buttonHtml('bold') + buttonHtml('link')
+document.querySelector('#comment').after(toolbar)
+```
+
+It throws a `TypeError` for a command that has no built-in button.
+`COMMANDS` is the list of the nine, each with its `command`, `label` and
+`icon`, which is the path data of the SVG.
+
+The toolbar has to have its buttons when it is connected to the page.
+Otherwise it renders the nine first, and yours come after them. In a
+script, add the buttons before you insert the toolbar, as above. In HTML,
+load the package with `<script type="module">` and without `async`, so
+that it runs after the page is parsed.
+
+The buttons of the toolbar in an `<md-input>` cannot be chosen. Use a
+standalone toolbar with a `<markdown-area>` for that.
+
+### The `md-toolbar:format` event
+
+A click on a command button first fires `md-toolbar:format` from the
+toolbar. The event bubbles, and `ev.detail.command` is the command. Use it
+to tell an edit by the toolbar from typing, since the editor's `input`
+event is the same for both.
+
+Nothing is formatted yet when the event fires. Cancel it to format
+nothing:
+
+```js
+const toolbar = document.querySelector('md-input md-toolbar')
+
+toolbar.addEventListener('md-toolbar:format', ev => {
+    console.log(ev.detail.command)  // such as 'bold'
+    if (ev.detail.command === 'link') ev.preventDefault()
+})
+```
+
+For the toolbar of an `<md-input>`, listen on the toolbar as above, or
+use a capturing listener. `<md-input>` formats its editor when the event
+bubbles up to it, and marks the event as cancelled. A listener further up
+runs after the edit, and always sees `ev.defaultPrevented` as `true`.
+
+### Disable a toolbar
+
+The toolbar in an `<md-input>` is disabled while the `<md-input>` is
+`disabled` or `readonly`. A standalone toolbar does not follow its target,
+so set `disabled` on both:
+
+```js
+document.querySelector('#notes').toggleAttribute('disabled', true)
+document.querySelector('md-toolbar[for="notes"]')
+    .toggleAttribute('disabled', true)
+```
+
+`disabled` on the toolbar decides the state of all its command buttons. A
+command button that you wrote as disabled is enabled when the toolbar is
+not disabled. Buttons without `data-command` keep the state that you gave
+them. A command button that you add later takes the toolbar's state the
+next time `disabled` changes.
+
+### Render a toolbar on a server
+
+`MdToolbar.render()` returns the element with its buttons:
+
+```js
+import { MarkdownArea } from '@substrate-system/markdown-area'
+import { buttonHtml, MdToolbar } from '@substrate-system/md-input'
+
+const toolbar = MdToolbar.render({ for: 'notes' }, {
+    attrs: { role: 'toolbar', 'aria-label': 'Format the notes' },
+    children: buttonHtml('bold') + buttonHtml('italic')
+})
+
+const editor = MarkdownArea.render({ name: 'notes' }, {
+    attrs: { id: 'notes', 'aria-label': 'Notes' },
+    children: 'Some **notes**'
+})
+```
+
+- The first argument can have `for` and `disabled`.
+- `children` is the markup of the buttons. It is **not escaped**, so do
+  not put text from a user in it. Without it you get all nine.
+- `attrs` has other attributes for `<md-toolbar>`. Without `role` and
+  `aria-label` there, they are missing until the script runs.
+
+Server markup and the client script have to come from the same version of
+this package. See [Server rendering](#server-rendering).
+
+### Import only the toolbar
+
+`@substrate-system/md-input` exports everything above. To use the toolbar
+without the editor, import its own entry and its own stylesheet:
+
+```js
+import { buttonHtml, COMMANDS, MdToolbar } from '@substrate-system/md-input/toolbar'
+import '@substrate-system/md-input/toolbar/css'
+```
+
+| Entry | What it is |
+| --- | --- |
+| `/toolbar` | `<md-toolbar>` alone |
+| `/toolbar/generic` | The same, with no signal engine. See [The generic entry](#the-generic-entry). |
+| `/toolbar/css`, `/min/toolbar/css` | The toolbar's stylesheet, without the editor's |
+| `/min/toolbar` | The minified file, `dist/toolbar.min.js` |
+
+These entries do not define `<markdown-area>`, so the page has to define
+the target itself.
+
+`/toolbar` and `/toolbar/generic` have the same three builds as the main
+entry. The [hydrate build](#the-hydrate-condition) has no
+`MdToolbar.render()`, `buttonHtml()` or `COMMANDS`, and an empty
+`<md-toolbar>` stays empty there.
 
 ## Attributes
 
@@ -224,7 +402,7 @@ removal on `<md-input>` reaches the editor at once.
 | `aria-describedby` | The `id` of the element that describes the editor. |
 | `spellcheck` | `"false"` turns spell checking off. |
 | `autofocus` | Focuses the editor when the page loads. |
-| `input-id` | Becomes the `id` of the editor, for a `<label for>`. The toolbar gets a matching `aria-controls`. |
+| `input-id` | Becomes the `id` of the editor, for a `<label for>`. The toolbar gets it as its `for` and `aria-controls`. |
 
 Every other attribute stays on `<md-input>` only, `class`, `id`,
 `style`, `lang` and `dir` included.
@@ -296,7 +474,7 @@ longer and is then put back, it builds the missing part again:
 
 If you need the editor somewhere else, use a bare
 [`<markdown-area>`](https://github.com/substrate-system/markdown-area)
-there.
+there, with a [standalone toolbar](#a-standalone-toolbar).
 
 A page with an enumerable `value`, `writable`, `get` or `set` key on
 `Object.prototype` is not supported either. `<md-input>` is not defined
@@ -332,6 +510,11 @@ const html = MdInput.render({
 Put the result in the page as it is. When the module loads in the
 browser, the element keeps the nodes that are there and adds its
 behavior.
+
+Render the markup and load the client script from the same version of
+this package. The markup of one version is not a promise to another: the
+toolbar of version 0.0.1 was a `<span>`, for example, and a newer script
+builds such an `<md-input>` again.
 
 Server markup is not a form field until the script has run. If the form
 has to work without JavaScript, write a
@@ -414,7 +597,9 @@ import './signals.js'
 import '@substrate-system/md-input/generic'
 ```
 
-`/generic` has the same three builds, chosen by the same conditions.
+`/generic` has the same three builds, chosen by the same conditions. It
+exports the toolbar too. `/toolbar/generic` is the
+[toolbar alone](#import-only-the-toolbar), with no engine.
 
 ## CSS
 
@@ -428,14 +613,15 @@ Or minified:
 import '@substrate-system/md-input/min/css'
 ```
 
-The file includes the stylesheet of `markdown-area`, so do not import
-that one as well.
+The file includes the stylesheets of the toolbar and of `markdown-area`,
+so do not import those as well. The toolbar's rules are also in a
+[file of their own](#import-only-the-toolbar).
 
 The element has no shadow root, so your own CSS reaches all of it:
 
 ```css
 md-input {
-    & [role="toolbar"] {
+    & md-toolbar {
         border-bottom: 1px solid currentcolor;
     }
 

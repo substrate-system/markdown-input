@@ -1,5 +1,7 @@
 # ADR-015: The toolbar is markup with `data-command`
 
+**Status:** Superseded by [ADR-023](ADR-023-md-toolbar-element.md)
+
 **Date:** 2026-12-24
 
 Follows `markdown-area`'s ADR-030.

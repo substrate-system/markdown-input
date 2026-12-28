@@ -431,9 +431,10 @@ const MUTANTS:Mutant[] = [
     {
         name: 'toolbar not wired',
         edits: [{
-            file: 'src/toolbar.ts',
-            from: 'wireToolbar ({ on, refs }:Context):void {',
-            to: 'wireToolbar ({ on, refs }:Context):void {\n    return'
+            file: 'src/toolbar-element.ts',
+            from: '    wireButtons(ctx)\n    keepOneTabStop(ctx.host)\n' +
+                '    followFocus(ctx)\n    wireKeys(ctx)\n',
+            to: '    keepOneTabStop(ctx.host)\n'
         }]
     },
     {

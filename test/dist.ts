@@ -3,7 +3,7 @@
  * bundle is piped to `node -`, so paths start at the working directory,
  * which npm sets to the root of the repo.
  */
-import { test } from '@substrate-system/tapzero'
+import { test, type Test } from '@substrate-system/tapzero'
 import { spawnSync } from 'node:child_process'
 import {
     cpSync,
@@ -35,11 +35,28 @@ const RUNTIME = [
     'microtags'
 ]
 
-/** Each entry, with the module in `dist` that holds each build. */
-const ENTRIES = [
+/** Each element class, with its type and a prop that is a string. */
+const ELEMENTS = {
+    MdInput: { type: 'MdInputElement', prop: 'name' },
+    MdToolbar: { type: 'MdToolbarElement', prop: 'for' }
+}
+
+interface Entry {
+    path:string;
+    name:string;
+    /** The element classes that it exports. */
+    elements:(keyof typeof ELEMENTS)[];
+    /** The module in `dist` that holds each build. */
+    server:string;
+    client:string;
+    hydrate:string;
+}
+
+const ENTRIES:Entry[] = [
     {
         path: '.',
         name: NAME,
+        elements: ['MdInput', 'MdToolbar'],
         server: 'server',
         client: 'index',
         hydrate: 'hydrate'
@@ -47,45 +64,90 @@ const ENTRIES = [
     {
         path: './generic',
         name: `${NAME}/generic`,
+        elements: ['MdInput', 'MdToolbar'],
         server: 'generic-server',
         client: 'generic',
         hydrate: 'generic-hydrate'
+    },
+    {
+        path: './toolbar',
+        name: `${NAME}/toolbar`,
+        elements: ['MdToolbar'],
+        server: 'toolbar-server',
+        client: 'toolbar',
+        hydrate: 'toolbar-hydrate'
+    },
+    {
+        path: './toolbar/generic',
+        name: `${NAME}/toolbar/generic`,
+        elements: ['MdToolbar'],
+        server: 'toolbar-generic-server',
+        client: 'toolbar-generic',
+        hydrate: 'toolbar-generic-hydrate'
     }
 ]
 
 /**
- * A consumer's file. The last call is an error only while the types
- * resolve, so it fails the check if `MdInput` turns into `any`.
+ * A consumer's file. The calls and the assignments after a directive are
+ * errors only while the types resolve, so it fails the check if a type
+ * turns into `any`.
  */
-const consumer = (name:string) => `
-    import { MdInput } from '${name}'
+const consumer = ({ name, elements }:Entry) => elements.map(element => {
+    const { type, prop } = ELEMENTS[element]
+    return `
+        import { ${element}, type ${type} } from '${name}'
 
-    export const html:string = MdInput.render({})
-    // @ts-expect-error -- name is a string
-    MdInput.render({ name: { not: 'a string' } })
+        export const html${element}:string = ${element}.render({})
+        // @ts-expect-error -- ${prop} is a string
+        ${element}.render({ ${prop}: { not: 'a string' } })
+        export const host${element}:${type} = new ${element}()
+        // @ts-expect-error -- a number is no element
+        export const wrong${element}:${type} = 1
+    `
+}).join('') + `
+    import { buttonHtml, COMMANDS } from '${name}'
+
+    export const buttons:string[] = COMMANDS.map(item => {
+        return buttonHtml(item.command)
+    })
+    // @ts-expect-error -- no such command
+    buttonHtml('no-such-command')
 `
 
-/** The stylesheet is for bundlers, so only an ES module imports it. */
-const withCss = (name:string) => `
+/** The stylesheets are for bundlers, so only an ES module imports them. */
+const withCss = (entry:Entry) => `
     import '${NAME}/css'
-    ${consumer(name)}
+    import '${NAME}/toolbar/css'
+    ${consumer(entry)}
 `
 
-/** The hydrate build's types say that it has no render statics. */
-const hydrateConsumer = (name:string) => `
-    import { MdInput } from '${name}'
+/** The hydrate build's types say that it has no render code. */
+const hydrateConsumer = ({ name, elements }:Entry) => {
+    return elements.map(element => {
+        const { type } = ELEMENTS[element]
+        return `
+            import { ${element}, type ${type} } from '${name}'
 
-    export const tag:string = MdInput.TAG
-    export const host:HTMLElement = new MdInput()
-    // @ts-expect-error -- there is no render
-    MdInput.render({})
-    // @ts-expect-error -- there is no renderParts
-    MdInput.renderParts({})
-`
+            export const tag${element}:string = ${element}.TAG
+            export const host${element}:${type} = new ${element}()
+            // @ts-expect-error -- a number is no element
+            export const wrong${element}:${type} = 1
+            // @ts-expect-error -- there is no render
+            ${element}.render({})
+            // @ts-expect-error -- there is no renderParts
+            ${element}.renderParts({})
+        `
+    }).join('') + `
+        // @ts-expect-error -- there are no built-in buttons
+        import { COMMANDS } from '${name}'
+        // @ts-expect-error -- there are no built-in buttons
+        import { buttonHtml } from '${name}'
+    `
+}
 
 interface Consumer {
     file:string;
-    code:(name:string) => string;
+    code:(entry:Entry) => string;
     module:string;
     resolution:string;
     conditions?:string[];
@@ -131,14 +193,18 @@ test('the build emits a module and types for each source module', t => {
     }
 })
 
-test('the build emits both stylesheets', t => {
-    t.ok(inDist('index.css'), 'should emit index.css')
-    t.ok(inDist('index.min.css'), 'should emit index.min.css')
+test('the build emits the stylesheets', t => {
+    for (const name of ['index', 'toolbar']) {
+        t.ok(inDist(`${name}.css`), `should emit ${name}.css`)
+        t.ok(inDist(`${name}.min.css`), `should emit ${name}.min.css`)
+    }
 })
 
-for (const { path, name, server, client, hydrate } of ENTRIES) {
+for (const entry of ENTRIES) {
+    const { path, name, elements, server, client, hydrate } = entry
     const rendering = [
         { condition: null, file: `dist/${server}.js` },
+        { condition: 'node', file: `dist/${server}.js` },
         { condition: 'workerd', file: `dist/${server}.js` },
         { condition: 'browser', file: `dist/${client}.js` }
     ]
@@ -148,41 +214,38 @@ for (const { path, name, server, client, hydrate } of ENTRIES) {
 
         test(`${path} under ${condition ?? 'no condition'}`, t => {
             const loaded = runModule(`
-                const { MdInput } = await import('${name}')
+                const entry = await import('${name}')
                 report({
                     url: import.meta.resolve('${name}'),
-                    render: typeof MdInput.render,
-                    renderParts: typeof MdInput.renderParts,
-                    output: typeof MdInput.render({})
+                    ${reportRendering(elements)}
                 })
             `, flags)
 
             t.equal(fromRoot(loaded.url), file,
                 `should resolve to ${file}`)
-            t.equal(loaded.render, 'function', 'should have render')
-            t.equal(loaded.renderParts, 'function',
-                'should have renderParts')
-            t.equal(loaded.output, 'string', 'should render a string')
+            checkRendering(t, loaded)
         })
     }
 
     test(`${path} under hydrate has no render code`, t => {
         const loaded = runModule(`
-            const { MdInput } = await import('${name}')
+            const entry = await import('${name}')
             report({
                 url: import.meta.resolve('${name}'),
-                element: typeof MdInput,
-                render: 'render' in MdInput,
-                renderParts: 'renderParts' in MdInput,
+                names: Object.keys(entry),
+                statics: Object.values(entry).flatMap(element => {
+                    return ['render', 'renderParts']
+                        .filter(name => name in element)
+                }),
                 support: Symbol.for('microtags.render') in globalThis
             })
         `, ['--conditions', 'hydrate'])
 
         t.equal(fromRoot(loaded.url), `dist/${hydrate}.js`,
             `should resolve to dist/${hydrate}.js`)
-        t.equal(loaded.element, 'function', 'should export the element')
-        t.equal(loaded.render, false, 'should not have render')
-        t.equal(loaded.renderParts, false, 'should not have renderParts')
+        t.deepEqual(loaded.names.sort(), elements,
+            'should export the elements and nothing else')
+        t.deepEqual(loaded.statics, [], 'should have no render statics')
         t.equal(loaded.support, false,
             'should not register render support')
     })
@@ -199,18 +262,16 @@ for (const { path, name, server, client, hydrate } of ENTRIES) {
 
     test(`require() of ${path} loads the server build`, t => {
         const loaded = runCommonJs(`
-            const { MdInput } = require('${name}')
+            const entry = require('${name}')
             report({
                 file: require.resolve('${name}'),
-                render: typeof MdInput.render,
-                output: typeof MdInput.render({})
+                ${reportRendering(elements)}
             })
         `)
 
         t.equal(relative(ROOT, loaded.file), `dist/${server}.cjs`,
             'should resolve to the server build')
-        t.equal(loaded.render, 'function', 'should have render')
-        t.equal(loaded.output, 'string', 'should render a string')
+        checkRendering(t, loaded)
     })
 
     test(`only the server build of ${path} has CommonJS files`, t => {
@@ -239,18 +300,24 @@ test('every minified file loads, and none is a server build', t => {
         ENTRIES.flatMap(entry => [entry.client, entry.hydrate]).sort(),
         'should have the client and hydrate builds'
     )
-    const clients = ENTRIES.map(entry => entry.client)
-    for (const name of names) {
-        const loaded = runModule(`
-            const min = await import('${NAME}/min/${name}')
-            report({
-                element: typeof min.MdInput,
-                render: 'render' in min.MdInput
-            })
-        `)
-        t.equal(loaded.element, 'function', `should load min/${name}`)
-        t.equal(loaded.render, clients.includes(name),
-            'should have render in the client build only')
+    for (const { elements, client, hydrate } of ENTRIES) {
+        for (const name of [client, hydrate]) {
+            const loaded = runModule(`
+                const min = await import('${NAME}/min/${name}')
+                report(${JSON.stringify(elements)}.map(name => ({
+                    element: typeof min[name],
+                    render: 'render' in min[name]
+                })))
+            `)
+            t.deepEqual(
+                loaded,
+                elements.map(() => ({
+                    element: 'function',
+                    render: name === client
+                })),
+                `min/${name} should have render only in a client build`
+            )
+        }
     }
 })
 
@@ -263,7 +330,8 @@ test('the minified files are ES modules only', t => {
 })
 
 test('the stylesheets resolve and have types', t => {
-    for (const path of ['css', 'min/css']) {
+    const paths = ['css', 'min/css', 'toolbar/css', 'min/toolbar/css']
+    for (const path of paths) {
         const url = runModule(
             `report(import.meta.resolve('${NAME}/${path}'))`
         )
@@ -293,15 +361,15 @@ test('a module resolves by its explicit path', t => {
         'should resolve for require')
 })
 
-for (const { path, name } of ENTRIES) {
+for (const entry of ENTRIES) {
     for (const consumer of CONSUMERS) {
         const { file, code, module, resolution, conditions } = consumer
 
-        test(`${file} of ${path} type-checks under ${resolution}`, t => {
+        test(`${file} of ${entry.path} type-checks under ${resolution}`, t => {
             const dir = tempDir()
             try {
                 installPackage(dir)
-                writeFileSync(join(dir, file), code(name))
+                writeFileSync(join(dir, file), code(entry))
                 writeFileSync(join(dir, 'tsconfig.json'), JSON.stringify({
                     compilerOptions: {
                         module,
@@ -332,25 +400,42 @@ for (const { path, name } of ENTRIES) {
     }
 }
 
-test('a build that fails leaves no dist', t => {
-    const dir = tempDir()
-    try {
-        copyRepo(dir)
-        writeFileSync(join(dir, 'src/broken.ts'),
-            'export const broken:string = 1\n')
-        const result = spawnSync('npm', ['run', 'build'], {
-            cwd: dir,
-            encoding: 'utf8'
-        })
-
-        t.ok(result.stdout.includes('src/broken.ts'),
-            'should report the type error')
-        t.notEqual(result.status, 0, 'should exit non-zero')
-        t.ok(!existsSync(join(dir, 'dist')), 'should remove dist')
-    } finally {
-        rmSync(dir, { recursive: true })
+/** Files that each break one kind of build step. */
+const BROKEN = [
+    {
+        step: 'type',
+        file: 'src/broken.ts',
+        code: 'export const broken:string = 1\n',
+        report: 'src/broken.ts'
+    },
+    {
+        step: 'stylesheet',
+        file: 'src/toolbar.css',
+        code: '@import url("./missing.css");\n',
+        report: 'ResolverError'
     }
-})
+]
+
+for (const { step, file, code, report } of BROKEN) {
+    test(`a build that fails in a ${step} step leaves no dist`, t => {
+        const dir = tempDir()
+        try {
+            copyRepo(dir)
+            writeFileSync(join(dir, file), code)
+            const result = spawnSync('npm', ['run', 'build'], {
+                cwd: dir,
+                encoding: 'utf8'
+            })
+
+            t.ok((result.stdout + result.stderr).includes(report),
+                'should report the error')
+            t.notEqual(result.status, 0, 'should exit non-zero')
+            t.ok(!existsSync(join(dir, 'dist')), 'should remove dist')
+        } finally {
+            rmSync(dir, { recursive: true })
+        }
+    })
+}
 
 test('the runtime dependencies are what shipped code imports', t => {
     t.deepEqual(Object.keys(MANIFEST.dependencies).sort(), RUNTIME,
@@ -366,25 +451,100 @@ test('the runtime dependencies are what shipped code imports', t => {
         'should import those packages and no others')
 })
 
-test('the default entry does not load preact', t => {
-    const urls = loadedUrls(NAME)
+for (const name of [NAME, `${NAME}/toolbar`]) {
+    for (const condition of ['node', 'browser', 'hydrate']) {
+        test(`${name} under ${condition} does not load preact`, t => {
+            const urls = loadedUrls(name, ['--conditions', condition])
 
-    t.ok(fromPackage(urls, '@preact/signals-core').length > 0,
-        'should load the signal engine')
-    t.deepEqual(fromPackage(urls, 'preact'), [],
-        'should not load preact')
-})
+            t.ok(fromPackage(urls, '@preact/signals-core').length > 0,
+                'should load the signal engine')
+            t.deepEqual(fromPackage(urls, 'preact'), [],
+                'should not load preact')
+        })
+    }
+}
 
-test('the generic entry loads no signal engine', t => {
-    const urls = loadedUrls(`${NAME}/generic`)
+for (const name of [`${NAME}/generic`, `${NAME}/toolbar/generic`]) {
+    for (const condition of ['node', 'browser', 'hydrate']) {
+        test(`${name} under ${condition} loads no signal engine`, t => {
+            const urls = loadedUrls(name, ['--conditions', condition])
 
-    t.ok(fromPackage(urls, 'microtags').length > 0,
-        'should load microtags')
-    t.deepEqual(fromPackage(urls, '@preact/signals-core'), [],
-        'should not load Preact signals')
-})
+            t.ok(fromPackage(urls, 'microtags').length > 0,
+                'should load microtags')
+            t.deepEqual(fromPackage(urls, '@preact/signals-core'), [],
+                'should not load Preact signals')
+        })
+    }
+}
 
 const EDITOR_NAME = '@substrate-system/markdown-area'
+
+const TOOLBARS = ENTRIES.filter(({ path }) => path.startsWith('./toolbar'))
+
+for (const { name, client, hydrate } of TOOLBARS) {
+    for (const condition of ['node', 'browser', 'hydrate']) {
+        test(`${name} under ${condition} does not load the editor`, t => {
+            const urls = loadedUrls(name, ['--conditions', condition])
+
+            t.ok(fromPackage(urls, 'microtags').length > 0,
+                'should load microtags')
+            t.deepEqual(fromPackage(urls, EDITOR_NAME), [],
+                'should not load markdown-area')
+        })
+    }
+
+    test(`require() of ${name} does not load the editor`, t => {
+        const files:string[] = runCommonJs(`
+            require('${name}')
+            report(Object.keys(require.cache))
+        `)
+
+        t.ok(fromPackage(files, 'microtags').length > 0,
+            'should load microtags')
+        t.deepEqual(fromPackage(files, EDITOR_NAME), [],
+            'should not load markdown-area')
+    })
+
+    test(`the minified files of ${name} do not hold the editor`, t => {
+        for (const build of [client, hydrate]) {
+            const { sources } = JSON.parse(
+                readFileSync(join(DIST, `${build}.min.js.map`), 'utf8')
+            )
+            t.ok(fromPackage(sources, 'microtags').length > 0,
+                `min/${build} should hold microtags`)
+            t.deepEqual(fromPackage(sources, EDITOR_NAME), [],
+                `min/${build} should not hold markdown-area`)
+        }
+    })
+}
+
+const PAIRS = [
+    [NAME, `${NAME}/toolbar`],
+    [`${NAME}/generic`, `${NAME}/toolbar/generic`]
+]
+
+for (const [main, toolbar] of PAIRS) {
+    for (const condition of ['node', 'browser', 'hydrate']) {
+        test(`${main} has the exports of ${toolbar}, ${condition}`, t => {
+            const loaded = runModule(`
+                const main = await import('${main}')
+                const toolbar = await import('${toolbar}')
+                const names = Object.keys(toolbar)
+                report({
+                    names,
+                    different: names.filter(name => {
+                        return main[name] !== toolbar[name]
+                    })
+                })
+            `, ['--conditions', condition])
+
+            t.ok(loaded.names.includes('MdToolbar'),
+                'should find the exports of the toolbar entry')
+            t.deepEqual(loaded.different, [],
+                'should export the same values')
+        })
+    }
+}
 
 for (const names of [[NAME, EDITOR_NAME], [EDITOR_NAME, NAME]]) {
     test(`${names.join(' and then ')} share an engine`, t => {
@@ -422,8 +582,55 @@ for (const names of [[NAME, EDITOR_NAME], [EDITOR_NAME, NAME]]) {
     })
 }
 
+const TOOLBAR_NAME = `${NAME}/toolbar`
+
+for (const names of [[NAME, TOOLBAR_NAME], [TOOLBAR_NAME, NAME]]) {
+    test(`${names.join(' and then ')} share an engine`, t => {
+        const loaded = runModule(`
+            const engine = () => {
+                return globalThis[Symbol.for('microtags.engine')]?.preact
+            }
+            await import('${names[0]}')
+            const first = engine()
+            await import('${names[1]}')
+            report({ found: !!first, same: engine() === first })
+        `)
+
+        t.ok(loaded.found, 'should register an engine with the first')
+        t.ok(loaded.same, 'should keep that engine with the second')
+    })
+}
+
+/**
+ * What a build that renders gives for `report()`. The code around it has
+ * the module in `entry`.
+ */
+function reportRendering (elements:string[]):string {
+    return `
+        elements: ${JSON.stringify(elements)}.map(name => ({
+            name,
+            render: typeof entry[name]?.render,
+            renderParts: typeof entry[name]?.renderParts,
+            output: typeof entry[name]?.render({})
+        })),
+        commands: entry.COMMANDS?.length,
+        button: typeof entry.buttonHtml?.('bold')
+    `
+}
+
+function checkRendering (t:Test, loaded:any):void {
+    for (const { name, render, renderParts, output } of loaded.elements) {
+        t.equal(render, 'function', `${name} should have render`)
+        t.equal(renderParts, 'function',
+            `${name} should have renderParts`)
+        t.equal(output, 'string', `${name} should render a string`)
+    }
+    t.equal(loaded.commands, 9, 'should export the nine commands')
+    t.equal(loaded.button, 'string', 'should export buttonHtml')
+}
+
 /** The modules that an import loads in a fresh Node process. */
-function loadedUrls (name:string):string[] {
+function loadedUrls (name:string, flags:string[] = []):string[] {
     return runModule(`
         import { registerHooks } from 'node:module'
         const urls = []
@@ -435,11 +642,11 @@ function loadedUrls (name:string):string[] {
         })
         await import('${name}')
         report(urls)
-    `)
+    `, flags)
 }
 
 function fromPackage (urls:string[], name:string):string[] {
-    return urls.filter(url => url.includes(`/node_modules/${name}/`))
+    return urls.filter(url => url.includes(`node_modules/${name}/`))
 }
 
 interface Target {

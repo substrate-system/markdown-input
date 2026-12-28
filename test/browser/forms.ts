@@ -3,7 +3,7 @@ import type { MarkdownAreaElement } from '@substrate-system/markdown-area'
 // a value import, so that this module defines the element by itself
 import '../../src/index.js'
 import type { MdInputElement } from '../../src/index.js'
-import { toolbarHtml } from '../../src/toolbar.js'
+import { MdToolbar } from '../../src/toolbar-define-full.js'
 import { mount, parts, select } from './_helpers.js'
 
 interface FormTwinOptions {
@@ -23,7 +23,7 @@ interface FormTwinOptions {
 function formTwin (options:FormTwinOptions = {}) {
     const { attrs = '', content = '', fieldset = '' } = options
     const inside = content ?
-        `${toolbarHtml()}<markdown-area>${content}</markdown-area>` :
+        `${MdToolbar.render({})}<markdown-area>${content}</markdown-area>` :
         ''
     const container = mount(
         `<form><fieldset ${fieldset}>` +

@@ -25,10 +25,10 @@ reused.
 | [ADR-009](ADR-009-self-deleting-scaffold.md) | Scaffold once with a self-deleting CLI | 2026-07-28 | No longer applies |
 | [ADR-010](ADR-010-microtags-builder.md) | Build on the microtags `define` builder | 2026-12-24 | Current |
 | [ADR-011](ADR-011-idempotent-registration.md) | Register the element idempotently, through microtags | 2026-12-24 | Current |
-| [ADR-012](ADR-012-light-dom-refs.md) | Render a toolbar and an editor into light DOM | 2026-12-24 | Current |
+| [ADR-012](ADR-012-light-dom-refs.md) | Render a toolbar and an editor into light DOM | 2026-12-24 | Superseded by [ADR-024](ADR-024-light-dom-refs.md) |
 | [ADR-013](ADR-013-plain-wrapper.md) | A plain wrapper whose editor owns the form field | 2026-12-24 | Current |
 | [ADR-014](ADR-014-content-model.md) | Content is text or a fallback textarea, and nodes are moved | 2026-12-24 | Current |
-| [ADR-015](ADR-015-toolbar-markup.md) | The toolbar is markup with `data-command` | 2026-12-24 | Current |
+| [ADR-015](ADR-015-toolbar-markup.md) | The toolbar is markup with `data-command` | 2026-12-24 | Superseded by [ADR-023](ADR-023-md-toolbar-element.md) |
 | [ADR-016](ADR-016-forwarded-attributes.md) | Forward a fixed list of attributes to the editor | 2026-12-24 | Current |
 | [ADR-017](ADR-017-no-custom-events.md) | Emit no custom events in v1 | 2026-12-24 | Current |
 | [ADR-018](ADR-018-keep-undefined-host-visible.md) | Keep the undefined host visible | 2026-12-24 | Current |
@@ -36,13 +36,15 @@ reused.
 | [ADR-020](ADR-020-conditional-builds.md) | Ship server, client and hydrate builds by export condition | 2026-12-24 | Current |
 | [ADR-021](ADR-021-test-seams.md) | Test in a browser, in Node, and with a chaos suite | 2026-12-24 | Current |
 | [ADR-022](ADR-022-host-that-lost-a-part.md) | A host that lost a part builds it again | 2026-12-25 | Current |
+| [ADR-023](ADR-023-md-toolbar-element.md) | The toolbar is an `<md-toolbar>` element | 2026-12-26 | Current |
+| [ADR-024](ADR-024-light-dom-refs.md) | Render an `<md-toolbar>` and an editor into light DOM | 2026-12-26 | Current |
 
-The current records describe `microtags` 0.1.13 and
-`@substrate-system/markdown-area` 0.0.6. Those versions are required.
-Earlier ones lose content between the tags
+The current records describe `microtags` 0.1.15 and
+`@substrate-system/markdown-area` 0.0.8, the versions in `package.json`.
+Much older ones lose content between the tags
 ([ADR-014](ADR-014-content-model.md)) or have no `format()`
-([ADR-015](ADR-015-toolbar-markup.md)). A `^` range on a `0.0.x` version
-matches that version only, so a new `markdown-area` is always a
-deliberate edit. ADR-022 was observed on `microtags` 0.1.15.
+([ADR-023](ADR-023-md-toolbar-element.md)). A `^` range on a `0.0.x`
+version matches that version only, so a new `markdown-area` is always a
+deliberate edit.
 
 See also [the glossary](../GLOSSARY.md).

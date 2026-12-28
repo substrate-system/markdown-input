@@ -36,6 +36,12 @@ does, at these seams:
 `test:generic` and `test:hydrate`, in that order. `test:types`
 type-checks the source, the demos and the tests.
 
+The toolbar has two modules in `test/browser/`. `md-toolbar.ts` tests a
+standalone `<md-toolbar>`, and `toolbar.ts` tests the one inside an
+`<md-input>` ([ADR-023](ADR-023-md-toolbar-element.md)). The server,
+hydrate, generic and package suites test the standalone toolbar beside
+the `<md-input>`, in the files above.
+
 The first five suites use `@substrate-system/tapzero`, and `tapout` runs
 the browser ones. `test:browser`, `test:generic` and `test:ssr` import
 from `src/`. `test:dist` and `test:hydrate` build first and test

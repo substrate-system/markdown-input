@@ -76,7 +76,16 @@ after(async () => {
 // ---------------------------------------------------------------- build
 
 /** The entries that have a minified file. */
-const MINIFIED = ['generic', 'generic-hydrate', 'hydrate', 'index']
+const MINIFIED = [
+    'generic',
+    'generic-hydrate',
+    'hydrate',
+    'index',
+    'toolbar',
+    'toolbar-generic',
+    'toolbar-generic-hydrate',
+    'toolbar-hydrate'
+]
 
 interface BuildCase {
     /** What `dist` holds before the build. */
@@ -84,9 +93,11 @@ interface BuildCase {
     plan?:Record<string, ToolPlan>;
     /** A build script to break, and whether before or after its work. */
     script?:{ file:string, mode:'before'|'after' };
+    /** An npm script to break, for a step that runs no tool. */
+    npmScript?:{ name:string, mode:'before'|'after' };
 }
 
-async function buildIn ({ prior, plan, script }:BuildCase) {
+async function buildIn ({ prior, plan, script, npmScript }:BuildCase) {
     const repo = copyRepo('build', plan)
     try {
         const dist = path.join(repo.dir, 'dist')
@@ -102,6 +113,19 @@ async function buildIn ({ prior, plan, script }:BuildCase) {
             writeFileSync(file, script.mode === 'before' ?
                 exit + code :
                 code + exit)
+        }
+        if (npmScript) {
+            const { name, mode } = npmScript
+            const manifest = manifestOf(repo.dir)
+            const line = manifest.scripts[name]
+            assert.ok(line, `there is no script ${name}`)
+            manifest.scripts[name] = mode === 'before' ?
+                'exit 1' :
+                `${line} && exit 1`
+            writeFileSync(
+                path.join(repo.dir, 'package.json'),
+                JSON.stringify(manifest)
+            )
         }
         const { code, out } = await npm(repo, ['run', 'build'])
         const files = listFiles(dist)
@@ -183,11 +207,17 @@ check(
                 { tool: 'esbuild', call: 1 },
                 { tool: 'esbuild', call: 2 },
                 { tool: 'lightningcss', call: 0 },
-                { tool: 'lightningcss', call: 1 }
+                { tool: 'lightningcss', call: 1 },
+                { tool: 'lightningcss', call: 2 },
+                { tool: 'lightningcss', call: 3 }
             ].map(({ tool, call }) => ({
                 prior: 'absent' as const,
                 plan: { [tool]: { failAt: call, mode } }
-            }))
+            })),
+            {
+                prior: 'absent' as const,
+                npmScript: { name: 'build-css:types', mode }
+            }
         ])
         await inParallel(cases, async arg => {
             const seen = await buildIn(arg)
@@ -341,10 +371,10 @@ check(
 // that the map lost. These are the conditions a consumer relies on.
 check(
     'package-exports-resolve-and-load-conditions',
-    'both entries can be reached under every condition',
+    'every entry can be reached under every condition',
     async () => {
         const ways = waysIn()
-        for (const name of [PACKAGE, `${PACKAGE}/generic`]) {
+        for (const { name } of ENTRIES) {
             const found = ways.filter(way => way.specifier === name)
                 .map(({ condition, kind }) => `${condition ?? '-'} ${kind}`)
             assert.deepEqual(found.sort(), [
@@ -480,37 +510,81 @@ check(
 
 // -------------------------------------------------------------- formats
 
-const ENTRIES = [
-    { name: PACKAGE, client: 'index', hydrate: 'hydrate' },
+interface Entry {
+    name:string;
+    client:string;
+    hydrate:string;
+    /** The element classes that every build of the entry exports. */
+    elements:string[];
+}
+
+const ENTRIES:Entry[] = [
+    {
+        name: PACKAGE,
+        client: 'index',
+        hydrate: 'hydrate',
+        elements: ['MdInput', 'MdToolbar']
+    },
     {
         name: `${PACKAGE}/generic`,
         client: 'generic',
-        hydrate: 'generic-hydrate'
+        hydrate: 'generic-hydrate',
+        elements: ['MdInput', 'MdToolbar']
+    },
+    {
+        name: `${PACKAGE}/toolbar`,
+        client: 'toolbar',
+        hydrate: 'toolbar-hydrate',
+        elements: ['MdToolbar']
+    },
+    {
+        name: `${PACKAGE}/toolbar/generic`,
+        client: 'toolbar-generic',
+        hydrate: 'toolbar-generic-hydrate',
+        elements: ['MdToolbar']
     }
 ]
 
-// Every build exports the element, and nothing else. The server build
-// does so through `import` and `require`.
+/** What the builds that render export besides the elements. */
+const BUTTON_EXPORTS = ['COMMANDS', 'buttonHtml']
+
+/** The names a build has to export, sorted. */
+function exportsOf (elements:string[], build:'client'|'hydrate'):string[] {
+    return build === 'hydrate' ?
+        [...elements].sort() :
+        [...elements, ...BUTTON_EXPORTS].sort()
+}
+
+// Every build exports its elements, and nothing else but the built-in
+// buttons, which the hydrate build leaves out. The server build does so
+// through `import` and `require`.
 check(
     'every-format-defines-element-exports',
-    'every build exports MdInput',
+    'every build exports its elements and nothing else',
     async () => {
-        const ways = ENTRIES.flatMap(({ name, client, hydrate }) => [
-            { specifier: name, kind: 'import' as const },
-            { specifier: name, kind: 'require' as const },
-            ...['browser', 'hydrate'].map(condition => ({
-                specifier: name, kind: 'import' as const, condition
-            })),
-            ...[client, hydrate].map(file => ({
-                specifier: `${PACKAGE}/min/${file}`,
-                kind: 'import' as const
-            }))
-        ])
-        await inParallel(ways, async way => {
-            const loaded = await loadInNode({ ...way, target: '' })
+        const ways = ENTRIES.flatMap(entry => {
+            const { name, client, hydrate, elements } = entry
+            const full = exportsOf(elements, 'client')
+            const slim = exportsOf(elements, 'hydrate')
+            const min = `${PACKAGE}/min`
+            return [
+                { specifier: name, want: full },
+                { specifier: name, kind: 'require' as const, want: full },
+                { specifier: name, condition: 'browser', want: full },
+                { specifier: name, condition: 'hydrate', want: slim },
+                { specifier: `${min}/${client}`, want: full },
+                { specifier: `${min}/${hydrate}`, want: slim }
+            ]
+        })
+        await inParallel(ways, async ({ want, ...way }) => {
+            const loaded = await loadInNode({
+                kind: 'import',
+                ...way,
+                target: ''
+            })
             assert.deepEqual(
-                loaded.exports.filter(name => name !== '__esModule'),
-                ['MdInput'],
+                loaded.exports.filter(name => name !== '__esModule').sort(),
+                want,
                 JSON.stringify(way)
             )
         })
@@ -522,20 +596,30 @@ check(
     'every-format-defines-element-node',
     'the server build renders in Node without a DOM',
     async () => {
-        const report = `console.log(JSON.stringify({
-            dom: [typeof document, typeof window, typeof HTMLElement],
-            output: typeof MdInput.render({})
-        }))`
-        const ways = ENTRIES.flatMap(({ name }) => [
-            {
-                type: 'module',
-                code: `import { MdInput } from '${name}'\n${report}`
-            },
-            {
-                type: 'commonjs',
-                code: `const { MdInput } = require('${name}')\n${report}`
-            }
-        ])
+        const ways = ENTRIES.flatMap(({ name, elements }) => {
+            return elements.flatMap(element => {
+                const report = `console.log(JSON.stringify({
+                    dom: [
+                        typeof document,
+                        typeof window,
+                        typeof HTMLElement
+                    ],
+                    output: typeof ${element}.render({})
+                }))`
+                return [
+                    {
+                        type: 'module',
+                        code: `import { ${element} } from '${name}'\n` +
+                            report
+                    },
+                    {
+                        type: 'commonjs',
+                        code: `const { ${element} } = require('${name}')\n` +
+                            report
+                    }
+                ]
+            })
+        })
         await inParallel(ways, async ({ type, code: script }) => {
             const { code, out } = await run(process.execPath, [
                 `--input-type=${type}`,
@@ -695,7 +779,7 @@ async function observe (html:string, head:string, source:string) {
 }
 
 // Every build for the browser, loaded as a consumer would, defines the
-// element, has the same exports and gives the same DOM and editor as the
+// element, has its exports and gives the same DOM and editor as the
 // source does.
 for (const load of LOADS) {
     const { build: name, entry, tool } = load
@@ -711,20 +795,21 @@ for (const load of LOADS) {
         const module = '<script type="module" src="./entry.js"></script>'
         const probe = '<script type="module">' +
             `import * as m from './entry.js'\n${REPORT}</script>`
-        const seen = await observe(
+        const { exports, ...seen } = await observe(
             html,
             tool === 'none' ? probe : module,
             await sourceFor(load)
         )
-        const want = await observe(
+        const { exports: _, ...want } = await observe(
             html,
             module,
-            `import * as m from '${server.url('/sut.js')}'\n${REPORT}`
+            `import '${server.url('/sut.js')}'`
         )
         if (!want.defined || !want.rendered || want.errors.length) {
             throw new Error('the reference did not load: ' +
                 JSON.stringify(want))
         }
         assert.deepEqual(seen, want)
+        assert.deepEqual(exports, exportsOf(ENTRIES[0].elements, name))
     })
 }

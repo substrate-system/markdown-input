@@ -73,11 +73,13 @@ function compile (
     })
 }
 
+type Uses = (entry:string) => Record<string, string>
+
 /**
  * Ways a consumer uses an entry that renders. A line that has to be an
  * error shows that the types did not turn into `any`.
  */
-const uses = (entry:string) => ({
+const uses:Uses = entry => ({
     render: `import { MdInput } from '${entry}'
         export const html:string = MdInput.render(
             { name: 'body', required: true, 'input-id': 'field' },
@@ -98,12 +100,61 @@ const uses = (entry:string) => ({
         }`
 })
 
-const hydrateUses = (entry:string) => ({
+const hydrateUses:Uses = entry => ({
     class: uses(entry).class,
     'no-render': `import { MdInput } from '${entry}'
         // @ts-expect-error -- the hydrate build has no render
         MdInput.render({})`
 })
+
+/** The same for the toolbar, which every entry exports. */
+const toolbarUses:Uses = entry => ({
+    'toolbar-render': `import {
+            buttonHtml, COMMANDS, MdToolbar
+        } from '${entry}'
+        export const html:string = MdToolbar.render(
+            { for: 'field', disabled: true },
+            { children: buttonHtml('bold') }
+        )
+        export const all:string[] = COMMANDS.map(({ command }) => {
+            return buttonHtml(command)
+        })
+        // @ts-expect-error -- for is a string
+        MdToolbar.render({ for: { not: 'a string' } })
+        // @ts-expect-error -- no such command
+        buttonHtml('no-such-command')`,
+    'toolbar-class': `import { MdToolbar } from '${entry}'
+        export const tag:string = MdToolbar.TAG
+        export const el:HTMLElement = new MdToolbar()`,
+    'toolbar-type-only': `import type { MdToolbarElement } from '${entry}'
+        export function target (el:MdToolbarElement):string|null {
+            return el.for
+        }
+        export function wrong (el:MdToolbarElement):number {
+            // @ts-expect-error -- for is no number
+            return el.for
+        }`
+})
+
+const hydrateToolbarUses:Uses = entry => ({
+    'toolbar-class': toolbarUses(entry)['toolbar-class'],
+    'toolbar-no-render': `import { MdToolbar } from '${entry}'
+        // @ts-expect-error -- the hydrate build has no render
+        MdToolbar.render({})
+        // @ts-expect-error -- nor the built-in buttons
+        import { COMMANDS } from '${entry}'
+        // @ts-expect-error -- nor the built-in buttons
+        import { buttonHtml } from '${entry}'`
+})
+
+const inputUses = {
+    full: (entry => ({ ...uses(entry), ...toolbarUses(entry) })) as Uses,
+    hydrate: (entry => ({
+        ...hydrateUses(entry),
+        ...hydrateToolbarUses(entry)
+    })) as Uses
+}
+const toolbarOnly = { full: toolbarUses, hydrate: hydrateToolbarUses }
 
 const CONSUMERS = [
     { id: 'bundler', ext: 'mts', options: BUNDLER },
@@ -113,7 +164,16 @@ const CONSUMERS = [
     { id: 'nodenext-cjs', ext: 'cts', options: NODENEXT }
 ] as const
 
-const ENTRIES = { default: PACKAGE, generic: `${PACKAGE}/generic` }
+/** Each entry, and what a consumer does with its builds. */
+const ENTRIES = {
+    default: { entry: PACKAGE, ...inputUses },
+    generic: { entry: `${PACKAGE}/generic`, ...inputUses },
+    toolbar: { entry: `${PACKAGE}/toolbar`, ...toolbarOnly },
+    'toolbar-generic': {
+        entry: `${PACKAGE}/toolbar/generic`,
+        ...toolbarOnly
+    }
+}
 
 // A strict consumer compiles against the published types, with and
 // without a check of the declaration files themselves.
@@ -122,10 +182,10 @@ for (const { id, ext, options } of CONSUMERS) {
         `published-types-resolve-${id}`,
         'published types compile in a strict consumer',
         async () => {
-            for (const [name, entry] of Object.entries(ENTRIES)) {
+            for (const [name, { entry, full }] of Object.entries(ENTRIES)) {
                 for (const skipLibCheck of [false, true]) {
                     const label = `${id}-${name}`
-                    assert.deepEqual(compile(label, ext, uses(entry), {
+                    assert.deepEqual(compile(label, ext, full(entry), {
                         ...options, skipLibCheck
                     }), [], `${label}, skipLibCheck ${skipLibCheck}`)
                 }
@@ -139,11 +199,12 @@ check(
     'published-types-resolve-conditions',
     'each condition leads to the types of its own build',
     async () => {
-        for (const [name, entry] of Object.entries(ENTRIES)) {
+        for (const [name, item] of Object.entries(ENTRIES)) {
+            const { entry, full, hydrate } = item
             for (const [condition, sources] of Object.entries({
-                workerd: uses(entry),
-                browser: uses(entry),
-                hydrate: hydrateUses(entry)
+                workerd: full(entry),
+                browser: full(entry),
+                hydrate: hydrate(entry)
             })) {
                 const label = `${condition}-${name}`
                 assert.deepEqual(compile(label, 'mts', sources, {
@@ -161,7 +222,9 @@ check(
     async () => {
         const sources = {
             css: `import '${PACKAGE}/css'\n`,
-            'min-css': `import '${PACKAGE}/min/css'\n`
+            'min-css': `import '${PACKAGE}/min/css'\n`,
+            'toolbar-css': `import '${PACKAGE}/toolbar/css'\n`,
+            'min-toolbar-css': `import '${PACKAGE}/min/toolbar/css'\n`
         }
         for (const { id, ext, options } of CONSUMERS) {
             if (ext !== 'mts') continue

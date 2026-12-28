@@ -1,8 +1,16 @@
-import { test, type Test } from '@substrate-system/tapzero'
+import { test } from '@substrate-system/tapzero'
 import type { MarkdownAreaElement } from '@substrate-system/markdown-area'
 import { MdInput } from '../../src/index.js'
-import { COMMANDS, toolbarHtml } from '../../src/toolbar.js'
-import { mount, parts, press, select, twin } from './_helpers.js'
+import { COMMANDS } from '../../src/toolbar-buttons.js'
+import {
+    isCurrent,
+    key,
+    mount,
+    parts,
+    press,
+    select,
+    twin
+} from './_helpers.js'
 
 function mountHost () {
     const container = mount('<md-input></md-input>')
@@ -73,7 +81,7 @@ test('each button holds one hidden icon', t => {
 test('the toolbar markup is well-formed XML', t => {
     const doc = new DOMParser().parseFromString(
         '<html xmlns="http://www.w3.org/1999/xhtml"><body>' +
-            toolbarHtml() + '</body></html>',
+            MdInput.renderParts({}).html + '</body></html>',
         'application/xhtml+xml'
     )
 
@@ -116,6 +124,26 @@ COMMANDS.forEach(({ command }) => {
 
         host.parentElement!.remove()
     })
+})
+
+/**
+ * The page's uncaught errors, which `test/index.html` collects.
+ */
+const { pageErrors } = window as unknown as { pageErrors:unknown[] }
+
+test('a command that throws runs once in a host with input-id', t => {
+    const { host } = twin({ attrs: { 'input-id': 'throwing' } })
+    const button = parts(host).toolbar.querySelector('button')!
+    const errorsBefore = pageErrors.length
+
+    button.dataset.command = 'no-such-command'
+    button.click()
+
+    const errors = pageErrors.slice(errorsBefore)
+    t.equal(errors.length, 1, 'should report one error')
+    t.ok(errors[0] instanceof TypeError, 'should be the error of format()')
+
+    host.parentElement!.remove()
 })
 
 test('a click between two buttons does nothing', t => {
@@ -245,7 +273,7 @@ test('a focused button formats the selection the editor kept', t => {
 
 function toolbarButtons (root:ParentNode):HTMLButtonElement[] {
     return Array.from(root.querySelectorAll<HTMLButtonElement>(
-        '[role="toolbar"] button'
+        'md-toolbar button'
     ))
 }
 
@@ -277,33 +305,6 @@ test('setup keeps the tab stop of rendered markup', t => {
 
     container.remove()
 })
-
-/**
- * Send a key to the focused element. Returns whether it was handled.
- */
-function key (name:string, init:KeyboardEventInit = {}):boolean {
-    const ev = new KeyboardEvent('keydown', {
-        key: name,
-        bubbles: true,
-        cancelable: true,
-        ...init
-    })
-    document.activeElement!.dispatchEvent(ev)
-    return ev.defaultPrevented
-}
-
-/**
- * Check that a button has focus and is the only tab stop.
- */
-function isCurrent (t:Test, buttons:HTMLButtonElement[], index:number) {
-    t.equal(buttons.indexOf(document.activeElement as HTMLButtonElement),
-        index, `should focus button ${index}`)
-    t.deepEqual(
-        buttons.map(el => el.getAttribute('tabindex')),
-        buttons.map((_, i) => i === index ? '0' : '-1'),
-        `should have button ${index} as the only tab stop`
-    )
-}
 
 test('Left and Right move between the buttons', t => {
     const { container } = mountHost()
@@ -372,6 +373,130 @@ test('Home and End go to the first and last button', t => {
         t.ok(key('End'), 'should handle End')
         isCurrent(t, buttons, last)
     })
+
+    container.remove()
+})
+
+/**
+ * An `<md-input>` with a word selected, and a count of its `input`
+ * events.
+ */
+function selectedHost (attrs:Record<string, string> = {}) {
+    const { host, editor, bare } = twin({ attrs })
+    const container = host.parentElement!
+    const seen = { inputs: 0 }
+    host.addEventListener('input', () => { seen.inputs++ })
+    editor.value = TEXT
+    select(editor, 5, 10)
+    return { host, editor, bare, container, seen }
+}
+
+test('a click formats once when the toolbar has a for', t => {
+    const { host, editor, bare, container, seen } =
+        selectedHost({ 'input-id': 'once' })
+    // the bare twin has the same id, and `for` finds the first
+    t.equal(document.getElementById('once'), editor,
+        'should have a for that names the editor')
+
+    press(host, 'bold')
+    const clicked = stateOf(editor)
+    undoKey(editor)
+
+    bare.value = TEXT
+    select(bare, 5, 10)
+    bare.format('bold')
+    t.notEqual(bare.value, TEXT, 'should have a twin that is formatted')
+    t.deepEqual(clicked, stateOf(bare), 'should have the state of the twin')
+    t.equal(seen.inputs, 2, 'should fire one input, and one for the undo')
+    t.equal(editor.value, TEXT, 'should be one undo step')
+
+    container.remove()
+})
+
+test('a click fires one md-toolbar:format event', t => {
+    const { host, container } = selectedHost()
+    const events:{
+        target:EventTarget|null;
+        command:string;
+        defaultPrevented:boolean;
+    }[] = []
+    container.addEventListener('md-toolbar:format', ev => {
+        const { target, detail, defaultPrevented } =
+            ev as HTMLElementEventMap['md-toolbar:format']
+        events.push({ target, command: detail.command, defaultPrevented })
+    })
+
+    press(host, 'bold')
+
+    t.equal(events.length, 1, 'should fire one event')
+    t.equal(events[0].target, parts(host).toolbar,
+        'should fire it on the toolbar')
+    t.equal(events[0].command, 'bold', 'should name the command')
+    t.equal(events[0].defaultPrevented, true,
+        'should be handled when it is above the host')
+
+    container.remove()
+})
+
+;[
+    { where: 'on the toolbar', capture: false },
+    { where: 'above the toolbar, capturing', capture: true }
+].forEach(({ where, capture }) => {
+    test(`a listener ${where} can cancel a command`, t => {
+        const { host, editor, container, seen } =
+            selectedHost({ 'input-id': 'cancelled' })
+        const listening = capture ? container : parts(host).toolbar
+        const cancel = (ev:Event) => { ev.preventDefault() }
+
+        listening.addEventListener('md-toolbar:format', cancel, capture)
+        press(host, 'bold')
+        t.equal(editor.value, TEXT, 'should keep the value')
+        t.equal(seen.inputs, 0, 'should fire no input')
+
+        listening.removeEventListener('md-toolbar:format', cancel, capture)
+        press(host, 'bold')
+        t.notEqual(editor.value, TEXT, 'should format without the listener')
+        t.equal(seen.inputs, 1, 'should fire one input')
+
+        container.remove()
+    })
+})
+
+test('a format event from another element formats nothing', t => {
+    const { host, editor, container, seen } = selectedHost()
+    const format = () => new CustomEvent('md-toolbar:format', {
+        bubbles: true,
+        cancelable: true,
+        detail: { command: 'bold' }
+    })
+    const other = document.createElement('md-toolbar')
+    host.append(other)
+
+    const button = parts(host).toolbar.querySelector('button')!
+    for (const from of [host, editor, button, other]) {
+        const isLeftAlone = from.dispatchEvent(format())
+        t.ok(isLeftAlone, `should leave one from ${from.localName} alone`)
+    }
+    other.querySelector<HTMLElement>('[data-command="bold"]')!.click()
+
+    t.equal(editor.value, TEXT, 'should keep the value')
+    t.equal(seen.inputs, 0, 'should fire no input')
+
+    container.remove()
+})
+
+test('the toolbar formats the editor that the host has now', t => {
+    const { host, editor: old, container } = selectedHost()
+    const toolbar = document.createElement('md-toolbar')
+    const editor = document.createElement('markdown-area')
+    host.replaceChildren(toolbar, editor)
+    editor.value = TEXT
+    select(editor, 5, 10)
+
+    press(host, 'bold')
+
+    t.notEqual(editor.value, TEXT, 'should format the new editor')
+    t.equal(old.value, TEXT, 'should leave the old one alone')
 
     container.remove()
 })

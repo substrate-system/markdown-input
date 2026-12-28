@@ -129,6 +129,41 @@ export function forwardAttributes (
     })
 }
 
+/** What a host gives its toolbar. */
+export interface ToolbarAttrs {
+    disabled:boolean;
+    /** The editor's id, when the page gave it one. */
+    for:string|null;
+}
+
+export function toolbarAttrs (props:PropValues):ToolbarAttrs {
+    return {
+        disabled: Boolean(props.disabled || props.readonly),
+        for: attrValue('input-id', props['input-id'])
+    }
+}
+
+/**
+ * Keep the toolbar in step with the host. It gets attributes and not
+ * properties, so that a clone or a parsed copy has them too. Only a
+ * difference is written.
+ */
+export function syncToolbar (
+    { effect, props }:Context,
+    toolbar:HTMLElement
+):void {
+    effect(() => {
+        const next = toolbarAttrs(currentValues(props))
+
+        toolbar.toggleAttribute('disabled', next.disabled)
+        if (next.for === null) {
+            toolbar.removeAttribute('for')
+        } else if (toolbar.getAttribute('for') !== next.for) {
+            toolbar.setAttribute('for', next.for)
+        }
+    })
+}
+
 /**
  * Write each prop back to the host's attribute. microtags reads the
  * attributes again when a host reconnects, and a clone has nothing else,

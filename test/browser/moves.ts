@@ -255,7 +255,7 @@ test('a clone has the value of a clone of the bare twin', t => {
  */
 function isWhole (host:MdInputElement):boolean {
     return host.children.length === 2 &&
-        parts(host).toolbar.matches('[role="toolbar"]') &&
+        parts(host).toolbar.matches('md-toolbar') &&
         parts(host).editor.matches('markdown-area')
 }
 
@@ -505,6 +505,10 @@ Object.entries(COPIES).forEach(([name, copy]) => {
             'should have the forwarded attributes of the twin')
         t.equal(copied.name, 'two', 'should have the property')
         t.equal(disabledButtons(copied), 0, 'should have enabled buttons')
+        t.equal(parts(copied).toolbar.hasAttribute('disabled'), false,
+            'should have an enabled toolbar')
+        t.equal(parts(copied).toolbar.getAttribute('for'), 'body',
+            'should have the new input-id as for')
 
         container.remove()
     })
@@ -520,6 +524,8 @@ Object.entries(COPIES).forEach(([name, copy]) => {
         t.ok(parts(copied).editor.hasAttribute('disabled'),
             'should have a disabled editor')
         t.equal(disabledButtons(copied), 9, 'should have disabled buttons')
+        t.ok(parts(copied).toolbar.hasAttribute('disabled'),
+            'should have a disabled toolbar')
 
         container.remove()
     })
@@ -574,6 +580,10 @@ Object.entries(COPIES).forEach(([name, copy]) => {
         t.deepEqual(attrsOf(parts(copied).editor), attrsOf(bareCopy),
             'should have the forwarded attributes of the twin')
         t.equal(disabledButtons(copied), 0, 'should have enabled buttons')
+        t.equal(parts(copied).toolbar.hasAttribute('disabled'), false,
+            'should have an enabled toolbar')
+        t.equal(parts(copied).toolbar.hasAttribute('for'), false,
+            'should have a toolbar with no for')
 
         container.remove()
     })

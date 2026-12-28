@@ -35,7 +35,7 @@ Object.entries(TEXTS).forEach(([name, content]) => {
 
         sameDefault(t, editor, bare)
         t.equal(host.childNodes.length, 2, 'should have two children')
-        t.ok(host.children[0].matches('[role="toolbar"]'),
+        t.ok(host.children[0].matches('md-toolbar'),
             'should have the toolbar first')
         t.ok(host.children[1].matches('markdown-area'),
             'should have the editor second')
@@ -136,7 +136,7 @@ test('unsupported children go into the editor as text', t => {
 
     sameDefault(t, editor, bare)
     t.equal(host.childNodes.length, 2, 'should have two children')
-    t.ok(host.children[0].matches('[role="toolbar"]'),
+    t.ok(host.children[0].matches('md-toolbar'),
         'should have the toolbar first')
     t.ok(host.children[1].matches('markdown-area'),
         'should have the editor second')
@@ -156,7 +156,7 @@ test('a host with only whitespace renders as an empty one', t => {
     const { toolbar, editor } = parts(host)
 
     t.equal(host.childNodes.length, 2, 'should have two children')
-    t.ok(toolbar.matches('[role="toolbar"]'),
+    t.ok(toolbar.matches('md-toolbar'),
         'should have the toolbar first')
     t.ok(editor.matches('markdown-area'), 'should have the editor second')
     t.equal(editor.value, '', 'should have an empty value')

@@ -33,6 +33,8 @@ the same `id` and apply the page's styles twice.
 13. `input-id`
 
 `input-id` becomes the editor's `id`. The others keep their name.
+`input-id` is also the `for` of the host's toolbar
+([ADR-023](ADR-023-md-toolbar-element.md)).
 `class`, `id`, `style`, `lang` and `dir` stay on the host only.
 
 Each one is a `microtags` prop, so the host has a property for it, and a

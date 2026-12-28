@@ -16,7 +16,8 @@ _Avoid_: textarea, input, inner element.
 
 **Toolbar** -- An `<md-toolbar>` element. It has `role="toolbar"` and
 holds command buttons. An `<md-input>` renders one before its editor, and
-a page can use one alone, with a target.
+a page can use one alone, with a target. See
+[ADR-023](adr/ADR-023-md-toolbar-element.md).
 _Avoid_: menu, button bar.
 
 **Command button** -- A `<button>` in a toolbar that names a format
@@ -37,6 +38,22 @@ _Avoid_: editor (an editor is inside an `<md-input>`).
 selection, such as `bold` or `task-list`. A command button names its
 command in `data-command`.
 _Avoid_: action, shortcut (a shortcut is a key that runs a command).
+
+**Format** -- What a format command gives text, such as bold or a
+bulleted list. Text has a format, and a command adds it or takes it off.
+_Avoid_: style (a style is CSS).
+
+**Active** -- A command button is active when all of the selection has
+its command's format, or while its format is pending, and inactive
+otherwise. A bare caret inside formatted text counts as having the
+format. Pressing an active button takes the format off, and pressing an
+inactive one adds it.
+_Avoid_: selected (the selection is text), on, highlighted.
+
+**Pending format** -- A format that a command has turned on at a bare
+caret. The text does not change until the user types, and the typed text
+then has the format. Moving the caret drops it. The editor holds it.
+_Avoid_: format mode, sticky format.
 
 **Forwarded attribute** -- One of the thirteen attributes that an
 `<md-input>` copies to its editor and keeps in step, such as `name` or

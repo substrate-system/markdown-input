@@ -1,6 +1,5 @@
 import { test } from '@substrate-system/tapzero'
 import { MdInput, type MdInputElement } from '../../src/index.js'
-import { toolbarHtml } from '../../src/toolbar.js'
 import { mount, parts, press, twin } from './_helpers.js'
 
 const FORM_ATTRS = {
@@ -216,9 +215,8 @@ function serverShaped (
     editorAttrs:Record<string, string>
 ) {
     const host = document.createElement('md-input')
-    const toolbar = document.createElement('div')
+    const toolbar = document.createElement('md-toolbar')
     const editor = document.createElement('markdown-area')
-    toolbar.setAttribute('role', 'toolbar')
     Object.entries(attrs).forEach(([name, value]) => {
         host.setAttribute(name, value)
     })
@@ -446,25 +444,61 @@ test('no id is generated', t => {
 test('the first markup has the state of the toolbar', t => {
     const id = 'a"b&c<d'
     const doc = new DOMParser().parseFromString(
-        toolbarHtml({ disabled: true, controls: id }),
+        MdInput.render({ 'input-id': id }),
         'application/xml'
     )
 
     t.equal(doc.querySelectorAll('parsererror').length, 0,
         'should be well-formed')
-    t.equal(doc.documentElement.getAttribute('aria-controls'), id,
+    t.equal(doc.querySelector('md-toolbar')!.getAttribute('for'), id,
         'should have the id')
-    t.equal(doc.querySelectorAll('button[disabled=""]').length, 9,
-        'should have nine disabled buttons')
 
     const template = document.createElement('template')
     template.innerHTML = MdInput.render({
         readonly: true,
         'input-id': id
     })
-    const toolbar = template.content.querySelector('[role="toolbar"]')!
-    t.equal(toolbar.getAttribute('aria-controls'), id,
-        'should render the id')
+    const toolbar = template.content.querySelector('md-toolbar')!
+    t.deepEqual(
+        pick(toolbar, ['for', 'aria-controls', 'disabled']),
+        { for: id, 'aria-controls': id, disabled: '' },
+        'should render the id and be disabled'
+    )
     t.equal(toolbar.querySelectorAll('button[disabled]').length, 9,
         'should render nine disabled buttons')
+})
+
+test('input-id is the for of the toolbar', t => {
+    const { host } = twin({ attrs: { 'input-id': 'body' } })
+    const { toolbar } = parts(host)
+    const names = ['for', 'aria-controls']
+
+    t.deepEqual(pick(toolbar, names),
+        { for: 'body', 'aria-controls': 'body' },
+        'should have the id at render')
+    host['input-id'] = 'other'
+    t.deepEqual(pick(toolbar, names),
+        { for: 'other', 'aria-controls': 'other' },
+        'should have the new id')
+    host.removeAttribute('input-id')
+    t.deepEqual(pick(toolbar, names), {}, 'should lose both with it')
+
+    host.parentElement!.remove()
+})
+
+test('the toolbar is disabled while the host cannot be edited', t => {
+    const { host } = twin()
+    const { toolbar } = parts(host)
+    const isDisabled = () => toolbar.hasAttribute('disabled')
+
+    t.equal(isDisabled(), false, 'should start enabled')
+    host.setAttribute('disabled', '')
+    t.equal(isDisabled(), true, 'should follow disabled')
+    host.setAttribute('readonly', '')
+    host.removeAttribute('disabled')
+    t.equal(isDisabled(), true, 'should follow readonly')
+    host.removeAttribute('readonly')
+    t.equal(isDisabled(), false, 'should be enabled with neither')
+
+    host.parentElement!.remove()
 })

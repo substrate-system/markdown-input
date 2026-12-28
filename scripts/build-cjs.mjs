@@ -12,7 +12,12 @@ const esmOnly = [
     'hydrate.ts',
     'generic.ts',
     'generic-hydrate.ts',
-    'define-hydrate.ts'
+    'define-hydrate.ts',
+    'toolbar.ts',
+    'toolbar-hydrate.ts',
+    'toolbar-generic.ts',
+    'toolbar-generic-hydrate.ts',
+    'toolbar-define-hydrate.ts'
 ]
 
 const external = [

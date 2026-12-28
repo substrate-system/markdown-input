@@ -5,6 +5,7 @@
 import { test } from '@substrate-system/tapzero'
 import './_alien-engine.js'
 import { MdInput } from '../src/generic.js'
+import { MdToolbar } from '../src/toolbar-generic.js'
 import { mount, parts, press, select } from './browser/_helpers.js'
 
 test('an empty host renders on another signal engine', t => {
@@ -14,8 +15,9 @@ test('an empty host renders on another signal engine', t => {
 
     t.ok(host instanceof MdInput, 'should be upgraded')
     t.equal(host.children.length, 2, 'should have two children')
-    t.equal(toolbar.getAttribute('role'), 'toolbar',
-        'should have a toolbar')
+    t.equal(toolbar.localName, 'md-toolbar', 'should have a toolbar')
+    t.equal(toolbar.querySelectorAll('button').length, 9,
+        'should have nine buttons')
     t.equal(editor.localName, 'markdown-area', 'should have an editor')
 
     container.remove()
@@ -72,6 +74,23 @@ test('a click on Bold fires one input', t => {
 
     t.equal(editor.value, '**hello**', 'should make the text bold')
     t.equal(inputs, 1, 'should fire one input event')
+
+    container.remove()
+})
+
+test('a standalone toolbar renders and formats its target', t => {
+    const container = mount('<md-toolbar for="notes"></md-toolbar>' +
+        '<markdown-area id="notes">hello</markdown-area>')
+    const toolbar = container.querySelector('md-toolbar')!
+    const editor = container.querySelector('markdown-area')!
+
+    t.ok(toolbar instanceof MdToolbar, 'should be upgraded')
+    t.equal(toolbar.querySelectorAll('button').length, 9,
+        'should have nine buttons')
+
+    select(editor, 0, 5)
+    toolbar.querySelector<HTMLElement>('[data-command="bold"]')!.click()
+    t.equal(editor.value, '**hello**', 'should make the text bold')
 
     container.remove()
 })

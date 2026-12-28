@@ -105,7 +105,7 @@ async function roundTrip (tc:TestCase, wrappers:string[]) {
                 return node === hosts[0].childNodes[i]
             }),
             // Nothing of the toolbar or the editor is elsewhere.
-            toolbars: b.querySelectorAll('[role="toolbar"]').length,
+            toolbars: b.querySelectorAll('md-toolbar').length,
             editors: b.querySelectorAll('markdown-area').length,
             values: hosts.map(el => lab.read(el).value),
             errors: lab.errors()

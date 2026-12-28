@@ -126,7 +126,7 @@ export const HOST_SCRIPT = `(() => {
         const all = selector => el.querySelectorAll(selector)
         const editors = all(':scope > markdown-area')
         return {
-            toolbars: all(':scope > [role="toolbar"]').length,
+            toolbars: all(':scope > md-toolbar').length,
             editors: editors.length,
             value: editors[0]?.value ?? null,
             html: el.outerHTML

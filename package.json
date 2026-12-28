@@ -12,20 +12,22 @@
     "test:types": "tsc --noEmit --listFiles false -p tsconfig.json && tsc --listFiles false -p test/chaos/tsconfig.json",
     "test:ssr": "esbuild ./test/ssr.ts --bundle --format=cjs --platform=node | node -",
     "test:dist": "npm run build >/dev/null && esbuild ./test/dist.ts --bundle --format=cjs --platform=node | node -",
-    "test:browser": "esbuild ./test/index.ts --bundle | tapout -t 60000",
+    "test:browser": "esbuild ./test/index.ts --bundle | tapout --html ./test/index.html -t 60000",
     "test:generic": "esbuild ./test/generic.ts --bundle | tapout -t 60000",
     "test:hydrate": "npm run build >/dev/null && node ./test/build-hydrate.mjs | tapout --html ./test/hydrate.html -t 60000",
     "test:chaos": "node --test test/chaos/*.test.ts",
     "test": "npm run test:types && npm run test:ssr && npm run test:dist && npm run test:browser && npm run test:generic && npm run test:hydrate --",
     "build-css": "lightningcss --bundle --nesting src/index.css -o dist/index.css",
     "build-css:min": "lightningcss --bundle --nesting --minify src/index.css -o dist/index.min.css",
+    "build-css:toolbar": "lightningcss --bundle --nesting src/toolbar.css -o dist/toolbar.css",
+    "build-css:toolbar:min": "lightningcss --bundle --nesting --minify src/toolbar.css -o dist/toolbar.min.css",
     "build-css:types": "echo \"export {}\" > dist/css.d.ts",
     "build-cjs": "node ./scripts/build-cjs.mjs",
     "build-esm": "esbuild src/*.ts --format=esm --metafile=dist/meta.json --keep-names --tsconfig=tsconfig.build.json --outdir=./dist --sourcemap && tsc --emitDeclarationOnly --project tsconfig.build.json --outDir dist",
     "build-cts": "node ./scripts/build-cts.mjs",
-    "build-esm:min": "esbuild ./src/index.ts ./src/generic.ts --format=esm --keep-names --bundle --tsconfig=tsconfig.build.json --minify --out-extension:.js=.min.js --outdir=./dist --sourcemap && esbuild ./src/hydrate.ts ./src/generic-hydrate.ts --conditions=hydrate --format=esm --keep-names --bundle --tsconfig=tsconfig.build.json --minify --out-extension:.js=.min.js --outdir=./dist --sourcemap",
+    "build-esm:min": "esbuild ./src/index.ts ./src/generic.ts ./src/toolbar.ts ./src/toolbar-generic.ts --format=esm --keep-names --bundle --tsconfig=tsconfig.build.json --minify --out-extension:.js=.min.js --outdir=./dist --sourcemap && esbuild ./src/hydrate.ts ./src/generic-hydrate.ts ./src/toolbar-hydrate.ts ./src/toolbar-generic-hydrate.ts --conditions=hydrate --format=esm --keep-names --bundle --tsconfig=tsconfig.build.json --minify --out-extension:.js=.min.js --outdir=./dist --sourcemap",
     "build-example": "mkdir -p ./public && rm -rf ./public/* && NODE_ENV=development vite --mode staging --base=\"/markdown-input\" build",
-    "build:steps": "rm -rf ./dist && mkdir -p ./dist && npm run build-cjs && npm run build-esm && npm run build-cts && npm run build-esm:min && npm run build-css && npm run build-css:min && npm run build-css:types",
+    "build:steps": "rm -rf ./dist && mkdir -p ./dist && npm run build-cjs && npm run build-esm && npm run build-cts && npm run build-esm:min && npm run build-css && npm run build-css:min && npm run build-css:toolbar && npm run build-css:toolbar:min && npm run build-css:types",
     "build": "npm run build:steps || (rm -rf ./dist; exit 1)",
     "start": "vite",
     "start:ssr": "npm run build && node example-ssr/server.ts",
@@ -112,6 +114,82 @@
         "default": "./dist/generic-server.cjs"
       }
     },
+    "./toolbar": {
+      "workerd": {
+        "import": {
+          "types": "./dist/toolbar-server.d.ts",
+          "default": "./dist/toolbar-server.js"
+        },
+        "require": {
+          "types": "./dist/toolbar-server.d.cts",
+          "default": "./dist/toolbar-server.cjs"
+        }
+      },
+      "hydrate": {
+        "types": "./dist/toolbar-hydrate.d.ts",
+        "default": "./dist/toolbar-hydrate.js"
+      },
+      "browser": {
+        "types": "./dist/toolbar.d.ts",
+        "default": "./dist/toolbar.js"
+      },
+      "node": {
+        "import": {
+          "types": "./dist/toolbar-server.d.ts",
+          "default": "./dist/toolbar-server.js"
+        },
+        "require": {
+          "types": "./dist/toolbar-server.d.cts",
+          "default": "./dist/toolbar-server.cjs"
+        }
+      },
+      "import": {
+        "types": "./dist/toolbar-server.d.ts",
+        "default": "./dist/toolbar-server.js"
+      },
+      "require": {
+        "types": "./dist/toolbar-server.d.cts",
+        "default": "./dist/toolbar-server.cjs"
+      }
+    },
+    "./toolbar/generic": {
+      "workerd": {
+        "import": {
+          "types": "./dist/toolbar-generic-server.d.ts",
+          "default": "./dist/toolbar-generic-server.js"
+        },
+        "require": {
+          "types": "./dist/toolbar-generic-server.d.cts",
+          "default": "./dist/toolbar-generic-server.cjs"
+        }
+      },
+      "hydrate": {
+        "types": "./dist/toolbar-generic-hydrate.d.ts",
+        "default": "./dist/toolbar-generic-hydrate.js"
+      },
+      "browser": {
+        "types": "./dist/toolbar-generic.d.ts",
+        "default": "./dist/toolbar-generic.js"
+      },
+      "node": {
+        "import": {
+          "types": "./dist/toolbar-generic-server.d.ts",
+          "default": "./dist/toolbar-generic-server.js"
+        },
+        "require": {
+          "types": "./dist/toolbar-generic-server.d.cts",
+          "default": "./dist/toolbar-generic-server.cjs"
+        }
+      },
+      "import": {
+        "types": "./dist/toolbar-generic-server.d.ts",
+        "default": "./dist/toolbar-generic-server.js"
+      },
+      "require": {
+        "types": "./dist/toolbar-generic-server.d.cts",
+        "default": "./dist/toolbar-generic-server.cjs"
+      }
+    },
     "./css": {
       "types": "./dist/css.d.ts",
       "default": "./dist/index.css"
@@ -119,6 +197,14 @@
     "./min/css": {
       "types": "./dist/css.d.ts",
       "default": "./dist/index.min.css"
+    },
+    "./toolbar/css": {
+      "types": "./dist/css.d.ts",
+      "default": "./dist/toolbar.css"
+    },
+    "./min/toolbar/css": {
+      "types": "./dist/css.d.ts",
+      "default": "./dist/toolbar.min.css"
     },
     "./min/*": {
       "import": "./dist/*.min.js"
@@ -131,8 +217,8 @@
   },
   "dependencies": {
     "@preact/signals-core": "^1.15.0",
-    "@substrate-system/markdown-area": "^0.0.8",
-    "microtags": "^0.1.15"
+    "@substrate-system/markdown-area": "^0.0.13",
+    "microtags": "^0.1.16"
   },
   "devDependencies": {
     "@antithesishq/bombadil": "^0.8.1",

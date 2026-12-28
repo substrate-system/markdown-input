@@ -1,5 +1,6 @@
 import './browser/element.js'
 import './browser/toolbar.js'
+import './browser/md-toolbar.js'
 import './browser/attributes.js'
 import './browser/content.js'
 import './browser/forms.js'

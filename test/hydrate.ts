@@ -5,16 +5,20 @@
  */
 import { test } from '@substrate-system/tapzero'
 import {
+    bareEditor,
     descendants,
     emptyHost,
+    emptyToolbar,
     host,
     pageErrors,
     parsedChildren,
     parsedNodes,
-    serverValue
+    parsedToolbarNodes,
+    serverValue,
+    standaloneToolbar
 } from './_server-page.js'
-import { MdInput } from '@substrate-system/md-input'
-import { parts, press, select } from './browser/_helpers.js'
+import { MdInput, MdToolbar } from '@substrate-system/md-input'
+import { isCurrent, key, parts, press, select } from './browser/_helpers.js'
 
 const { toolbar, editor } = parts(host)
 
@@ -32,6 +36,18 @@ test('server markup keeps its nodes when it upgrades', t => {
         'should have every node the parser made')
 })
 
+test('a standalone toolbar keeps its nodes when it upgrades', t => {
+    const nodes = descendants(standaloneToolbar)
+
+    t.ok(standaloneToolbar instanceof MdToolbar, 'should be upgraded')
+    t.equal(standaloneToolbar.children.length, 9,
+        'should have the nine buttons')
+    t.equal(nodes.length, parsedToolbarNodes.length,
+        'should have no more nodes than the parser made')
+    t.ok(parsedToolbarNodes.every((node, i) => node === nodes[i]),
+        'should have every node the parser made')
+})
+
 test('the editor has the value the server rendered', t => {
     t.equal(editor.value, serverValue, 'should have the value')
     t.equal(editor.defaultValue, serverValue,
@@ -41,6 +57,12 @@ test('the editor has the value the server rendered', t => {
 test('the element has no render statics', t => {
     t.ok(!('render' in MdInput), 'should not have render')
     t.ok(!('renderParts' in MdInput), 'should not have renderParts')
+})
+
+test('the toolbar is an element with no render statics', t => {
+    t.ok(toolbar instanceof MdToolbar, 'should be upgraded')
+    t.ok(!('render' in MdToolbar), 'should not have render')
+    t.ok(!('renderParts' in MdToolbar), 'should not have renderParts')
 })
 
 test('a click on a button formats the selection', t => {
@@ -95,4 +117,36 @@ test('a server-rendered host works beside an empty one', t => {
 
     t.ok(emptyHost.isConnected, 'should have both in the page')
     t.notEqual(editor.value, 'hello', 'should format the selection')
+})
+
+test('a standalone toolbar formats the editor that for names', t => {
+    let inputs = 0
+    const count = () => { inputs++ }
+    bareEditor.addEventListener('input', count)
+
+    bareEditor.value = 'hello'
+    select(bareEditor, 0, 5)
+    standaloneToolbar
+        .querySelector<HTMLElement>('[data-command="bold"]')!
+        .click()
+    bareEditor.removeEventListener('input', count)
+
+    t.equal(bareEditor.value, '**hello**', 'should make the text bold')
+    t.equal(inputs, 1, 'should fire one input event')
+})
+
+test('Right moves focus in a standalone toolbar', t => {
+    const buttons = Array.from(standaloneToolbar.querySelectorAll('button'))
+
+    buttons[0].focus()
+    key('ArrowRight')
+    isCurrent(t, buttons, 1)
+})
+
+test('an empty toolbar stays empty and is no error', t => {
+    t.ok(emptyToolbar instanceof MdToolbar, 'should be upgraded')
+    t.equal(emptyToolbar.childNodes.length, 0, 'should have no content')
+    t.equal(pageErrors.length, 1,
+        'should leave only the error of the empty md-input')
+    t.ok(/MD-INPUT/.test(pageErrors[0]), 'should be from md-input')
 })

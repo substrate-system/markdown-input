@@ -157,11 +157,21 @@ test('the shared page defines and renders the component', async () => {
             const el = document.createElement('md-input')
             document.body.append(el)
             const chaos = (window as any).__chaos
+
+            // a host with another element in place of its toolbar
+            const other = document.createElement('md-input')
+            document.body.append(other)
+            const stranger = document.createElement('span')
+            stranger.setAttribute('role', 'toolbar')
+            other.querySelector(':scope > md-toolbar')!
+                .replaceWith(stranger)
+
             return {
-                toolbars: el.querySelectorAll('[role="toolbar"]').length,
+                toolbars: el.querySelectorAll('md-toolbar').length,
                 editors: el.querySelectorAll('markdown-area').length,
                 rendered: chaos.rendered(el),
                 bare: chaos.rendered(document.createElement('md-input')),
+                stranger: chaos.rendered(other),
                 errors: chaos.errors
             }
         })
@@ -170,6 +180,7 @@ test('the shared page defines and renders the component', async () => {
             editors: 1,
             rendered: true,
             bare: false,
+            stranger: false,
             errors: []
         })
     } finally {

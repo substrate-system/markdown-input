@@ -1,8 +1,10 @@
+import type { Test } from '@substrate-system/tapzero'
 import type {
     FormatCommand,
     MarkdownAreaElement
 } from '@substrate-system/markdown-area'
 import type { MdInputElement } from '../../src/index.js'
+import type { MdToolbarElement } from '../../src/toolbar-element.js'
 
 /**
  * Put markup into a fresh container with one call, so that content is
@@ -21,7 +23,7 @@ export function mount (html:string):HTMLElement {
 export function parts (host:MdInputElement) {
     const [toolbar, editor] = host.children
     return {
-        toolbar: toolbar as HTMLElement,
+        toolbar: toolbar as MdToolbarElement,
         editor: editor as MarkdownAreaElement
     }
 }
@@ -82,6 +84,37 @@ export function select (
 export function typeText (editor:MarkdownAreaElement, text:string) {
     select(editor, editor.value.length, editor.value.length)
     document.execCommand('insertText', false, text)
+}
+
+/**
+ * Send a key to the focused element. Returns whether it was handled.
+ */
+export function key (name:string, init:KeyboardEventInit = {}):boolean {
+    const ev = new KeyboardEvent('keydown', {
+        key: name,
+        bubbles: true,
+        cancelable: true,
+        ...init
+    })
+    document.activeElement!.dispatchEvent(ev)
+    return ev.defaultPrevented
+}
+
+/**
+ * Check that a button has focus and is the only tab stop.
+ */
+export function isCurrent (
+    t:Test,
+    buttons:HTMLButtonElement[],
+    index:number
+) {
+    t.equal(buttons.indexOf(document.activeElement as HTMLButtonElement),
+        index, `should focus button ${index}`)
+    t.deepEqual(
+        buttons.map(el => el.getAttribute('tabindex')),
+        buttons.map((_, i) => i === index ? '0' : '-1'),
+        `should have button ${index} as the only tab stop`
+    )
 }
 
 function attrString (attrs:Record<string, string>):string {

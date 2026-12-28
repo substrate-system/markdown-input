@@ -1,6 +1,11 @@
 import { MarkdownArea } from '@substrate-system/markdown-area/generic'
-import { editorAttrs, type PropValues } from './forward.js'
-import { toolbarHtml } from './toolbar.js'
+import {
+    editorAttrs,
+    toolbarAttrs,
+    type PropValues,
+    type ToolbarAttrs
+} from './forward.js'
+import { MdToolbar } from './toolbar-define-full.js'
 
 /**
  * What microtags passes as `children` when a host connects with content.
@@ -20,12 +25,25 @@ interface RenderInput {
  * forwarded attributes and the content.
  */
 export function renderMdInput ({ props, children }:RenderInput):string {
-    const toolbar = toolbarHtml({
-        disabled: props.disabled || props.readonly,
-        controls: props['input-id']
-    })
+    const toolbar = toolbarHtml(toolbarAttrs(props))
 
     return toolbar + editorHtml(editorAttrs(props), children)
+}
+
+/**
+ * The toolbar's markup, with everything that its setup would add, so
+ * that setup has nothing to write. As in `editorHtml()`, the props
+ * inherit nothing and `children` is written out.
+ */
+function toolbarHtml (state:ToolbarAttrs):string {
+    const props = Object.assign(Object.create(null), state)
+    const attrs = Object.assign(Object.create(null), {
+        role: 'toolbar',
+        'aria-label': 'Formatting'
+    })
+    if (state.for) attrs['aria-controls'] = state.for
+
+    return MdToolbar.render(props, { attrs, children: '' })
 }
 
 /**

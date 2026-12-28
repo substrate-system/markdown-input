@@ -68,6 +68,20 @@ Raw <b>tags</b> & ampersands need *no* escaping here.
     <h2>Disabled</h2>
     <md-input disabled aria-label="Disabled"></md-input>
 
+    <!--
+      A toolbar of its own, with the buttons this page picked. `for` is
+      the id of the editor that they format.
+    -->
+    <h2>A standalone toolbar</h2>
+    <md-toolbar for="notes">
+        <button type="button" data-command="bold">Bold</button>
+        <button type="button" data-command="italic">Italic</button>
+        <button type="button" data-command="link">Link</button>
+    </md-toolbar>
+    <markdown-area id="notes" aria-label="Notes">
+Select some text, then click a button.
+</markdown-area>
+
     <script type="module" src="./index.ts"></script>
 </body>
 </html>

@@ -554,7 +554,7 @@ export async function run (
 
                 // last, because it changes the value
                 const button = host.querySelector<HTMLButtonElement>(
-                    ':scope > [role="toolbar"] > [data-command="bold"]'
+                    ':scope > md-toolbar > [data-command="bold"]'
                 )
                 if (host.localName === 'md-input') button?.click()
                 else editor.format?.('bold')

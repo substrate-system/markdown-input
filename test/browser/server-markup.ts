@@ -87,7 +87,7 @@ test('server markup stays in one piece inside a paragraph', t => {
 
     t.equal(hosts.length, 1, 'should have one host')
     t.equal(parts(hosts[0]).editor.value, children, 'should have the text')
-    t.equal(container.querySelectorAll('[role="toolbar"]').length, 1,
+    t.equal(container.querySelectorAll('md-toolbar').length, 1,
         'should have one toolbar')
 
     container.remove()
@@ -105,6 +105,37 @@ test('server markup keeps its nodes when it connects', t => {
         'should have the nodes the parser made')
 
     cleanUp(host)
+})
+
+test('setup changes nothing in the toolbar of server markup', t => {
+    const variants:Props[] = [
+        {},
+        PROPS,
+        { 'input-id': 'field', disabled: true },
+        { readonly: true }
+    ]
+
+    for (const props of variants) {
+        const host = parseInert(MdInput.render(props))
+        const { toolbar } = parts(host)
+        const observer = new MutationObserver(() => {})
+        observer.observe(toolbar, {
+            attributes: true,
+            childList: true,
+            subtree: true
+        })
+
+        connect(host)
+        const written = observer.takeRecords()
+            .map(rec => rec.attributeName ?? rec.type)
+        observer.disconnect()
+
+        t.equal(parts(host).toolbar, toolbar, 'should keep the toolbar')
+        t.deepEqual(written, [],
+            `should write nothing with "${Object.keys(props)}"`)
+
+        cleanUp(host)
+    }
 })
 
 test('setup writes no attribute on the editor of server markup', t => {
@@ -183,3 +214,49 @@ test('a change to server markup before it connects counts', t => {
 
     cleanUp(host)
 })
+
+/**
+ * Add server markup to a connected parent as the parser does when the
+ * element is defined early: each element goes in empty, and then gets
+ * its children. A task runs before each, for the element's observer.
+ */
+async function stream (from:Element, to:Element) {
+    for (const node of Array.from(from.childNodes)) {
+        const copy = document.importNode(node, false)
+        to.append(copy)
+        await new Promise(resolve => setTimeout(resolve, 0))
+        if (copy instanceof Element) await stream(node as Element, copy)
+    }
+}
+
+test('server markup parsed after the definition is not doubled',
+    async t => {
+        const template = document.createElement('template')
+        // plain, so that the editor's restyling moves no open element
+        const children = 'hello world'
+        template.innerHTML = MdInput.render(PROPS, { children })
+        const container = mount('')
+        Object.defineProperty(document, 'readyState', {
+            configurable: true,
+            value: 'loading'
+        })
+
+        await stream(template.content as unknown as Element, container)
+        Reflect.deleteProperty(document, 'readyState')
+        const host = container.querySelector('md-input')!
+        const { toolbar, editor } = parts(host)
+
+        t.equal(host.children.length, 2, 'should have two children')
+        t.equal(toolbar.localName, 'md-toolbar',
+            'should have the toolbar first')
+        t.equal(toolbar.querySelectorAll('button').length, 9,
+            'should have nine buttons')
+        t.equal(editor.value, children, 'should have the served text')
+
+        select(editor, 0, 5)
+        press(host, 'bold')
+        t.equal(editor.value, '**hello** world',
+            'should format the served editor')
+
+        container.remove()
+    })

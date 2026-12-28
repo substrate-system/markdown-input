@@ -1,5 +1,6 @@
 import { test, type Test } from '@substrate-system/tapzero'
 import { MdInput, type MdInputElement } from '../../src/index.js'
+import { MdToolbar } from '../../src/toolbar-define-full.js'
 import { mount, parts, twin } from './_helpers.js'
 
 test('the exported class is the registered one', t => {
@@ -13,8 +14,7 @@ test('a host with a toolbar and an editor upgrades in place', t => {
     window.addEventListener('error', onError)
 
     const host = document.createElement('md-input')
-    const toolbar = document.createElement('div')
-    toolbar.setAttribute('role', 'toolbar')
+    const toolbar = document.createElement('md-toolbar')
     const editor = document.createElement('markdown-area')
     host.append(toolbar, editor)
     document.body.append(host)
@@ -33,8 +33,9 @@ test('a host with a toolbar and an editor upgrades in place', t => {
 function hasToolbarAndEditor (t:Test, host:MdInputElement) {
     const { toolbar, editor } = parts(host)
     t.equal(host.childNodes.length, 2, 'should have two children')
-    t.equal(toolbar?.getAttribute('role'), 'toolbar',
+    t.equal(toolbar?.localName, 'md-toolbar',
         'should have a toolbar first')
+    t.ok(toolbar instanceof MdToolbar, 'should have an upgraded toolbar')
     t.equal(editor?.localName, 'markdown-area',
         'should have an editor second')
     t.equal(editor?.value, '', 'should have an upgraded, empty editor')
@@ -46,6 +47,24 @@ test('an empty host in parsed markup renders itself', t => {
     hasToolbarAndEditor(t, container.querySelector('md-input')!)
 
     container.remove()
+})
+
+test('an empty host stays in one piece inside a paragraph', t => {
+    const container = mount('<p><md-input></md-input></p>')
+    const host = container.querySelector('md-input')!
+
+    t.equal(container.children.length, 1, 'should have one paragraph')
+    t.equal(host.parentElement, container.firstElementChild,
+        'should have the host in it')
+    hasToolbarAndEditor(t, host)
+
+    // what the host rendered has to survive the parser as well
+    const copy = mount(container.innerHTML)
+    t.equal(copy.children.length, 1, 'should parse as one paragraph')
+    hasToolbarAndEditor(t, copy.querySelector('p > md-input')!)
+
+    container.remove()
+    copy.remove()
 })
 
 test('an empty host made with createElement renders itself', t => {

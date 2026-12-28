@@ -185,7 +185,7 @@ property('a late script keeps the text the reader selected', {
                 const walk = document.createTreeWalker(root, 4)
                 while (walk.nextNode()) {
                     const node = walk.currentNode as Text
-                    if (node.parentElement!.closest('[role=toolbar]')) {
+                    if (node.parentElement!.closest('md-toolbar')) {
                         continue
                     }
                     const at = node.data.indexOf(id === 'spot' ? text : id)

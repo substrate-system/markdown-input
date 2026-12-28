@@ -27,3 +27,9 @@ md-input {
         }
     }
 }
+
+/* The bare editor of the standalone toolbar. */
+#notes {
+    padding: 0.5rem;
+    border: 1px solid currentcolor;
+}

@@ -10,7 +10,7 @@ interface Lab {
     outside (el:Element):number;
 }
 
-const PARTS = 'md-input, markdown-area, [role="toolbar"]'
+const PARTS = 'md-input, markdown-area, md-toolbar'
 
 /**
  * One reading of the fixture page. `null` while the page is loading,
@@ -38,7 +38,7 @@ export const reading = extract(state => {
 /** Whether a host has one toolbar and one editor, and nothing else. */
 export function isRendered (el:Element):boolean {
     return el.children.length === 2 &&
-        el.querySelectorAll(':scope > [role="toolbar"]').length === 1 &&
+        el.querySelectorAll(':scope > md-toolbar').length === 1 &&
         el.querySelectorAll(':scope > markdown-area').length === 1
 }
 

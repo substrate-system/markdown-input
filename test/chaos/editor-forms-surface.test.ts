@@ -182,7 +182,7 @@ property('the toolbar is one tab stop beside the editor', {
     })
     const stop = () => page.evaluate(() => {
         const at = document.activeElement
-        if (at?.closest('md-input > [role="toolbar"]')) return 'toolbar'
+        if (at?.closest('md-input > md-toolbar')) return 'toolbar'
         if (at?.matches('md-input > markdown-area')) return 'editor'
         return at?.id ?? ''
     })
